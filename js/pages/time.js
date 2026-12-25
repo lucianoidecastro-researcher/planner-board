@@ -9,7 +9,7 @@ export function range(){const t=today(),w=weekStart(t);return({week:[w,addDays(w
 export const bars=(list,total)=>{const mx=Math.max(1,...list.map(r=>r[1]));return html`<div class="hbars">${list.map(([k,m])=>html`<div class="k" title="${k}">${k}</div><div class="b" data-tip="${k}: ${hm(m)}"><i style="width:${m/mx*100}%"></i></div><div class="num">${hm(m)}${total>0&&html` <span class="mut">${Math.round(m/total*100)}%</span>`}</div>`)}</div>`};
 export function totals(es,by){const m=new Map(),add=(k,v)=>m.set(k,(m.get(k)||0)+v);
   es.forEach(e=>{const n=len(e);if(by==='person')peopleOf(e.project_id).forEach(p=>add(p.name,n));
-    else add(by==='activity'?(actType(e.activity_id)||{}).title||'No activity type':by==='project'?whereTitle(e)||'No project':by==='kind'?kindInfo((whereArea(e)||{}).kind)[1]:(by==='sub'?areaName(whereArea(e)):(topOf(whereArea(e))||{}).title)||'No area',n)});
+    else add(by==='activity'?(actType(e.activity_id)||{}).title||'No activity type':by==='project'?whereTitle(e)||'No project':by==='kind'?kindInfo((whereArea(e)||{}).kind)[1]:(by==='sub'?areaName(whereArea(e)):areaName(topOf(whereArea(e))))||'No area',n)});
   return[...m].sort((a,b)=>b[1]-a[1])}
 export function time(tab='log'){
   const[f,t]=range(),es=entries(f,t+'~').sort((a,b)=>a.start<b.start?1:-1),tot=minutes(es),days=[...new Set(es.map(e=>e.start.slice(0,10)))];

@@ -31,7 +31,10 @@ export function areas(){const all=rows('areas'),at=new Map(all.map((a,i)=>[a.id,
     return{...a,parent:up?up.id:'',kind:kindInfo((up||a).kind)[0],color:up&&!a.color?hue(up.color,j):hue(a.color,i)}})}
 export const areaOf=p=>areas().find(a=>a.id===(p&&p.area_id));
 export const topOf=a=>a&&a.parent?areas().find(x=>x.id===a.parent):a;
-export const areaName=a=>!a?'':a.parent?topOf(a).title+' › '+a.title:a.title;
+/** Each kind can have an area 'Other', for whatever has no better place yet. Its fixed id keeps devices from making two. */
+export const otherId=k=>'other-'+k;
+const isOther=a=>a.title==='Other'&&a.id===otherId(a.kind);
+export const areaName=a=>!a?'':isOther(a)?kindInfo(a.kind)[1]+' › Other':a.parent?topOf(a).title+' › '+a.title:a.title;
 export const within=id=>[id,...areas().filter(a=>a.parent===id).map(a=>a.id)];
 /** Projects inside 'k-<kind>', an area (with its sub-areas) or a sub-area; everything when empty. */
 export function inScope(v){if(!v)return()=>true;

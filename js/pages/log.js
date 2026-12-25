@@ -1,7 +1,7 @@
 // Log: choose kind, area, sub-area and project (what you did last is already chosen), then Start and Stop. Beside it, what was logged that day.
 import{html,raw,today,addDays,niceDay,tstr,hm,byText}from'../util.js';
-import{rows,timer,setTimer,get}from'../store.js';
-import{KINDS,NOKIND,areas,areaOf,inScope,whereArea,planFor,entries,minutes,len,whereKey,whereTitle,whereColor,unWhere,actType,hue,LIVE}from'../model.js';
+import{rows,timer,setTimer,get,put}from'../store.js';
+import{KINDS,NOKIND,areas,areaOf,inScope,whereArea,planFor,entries,minutes,len,whereKey,whereTitle,whereColor,otherId,unWhere,actType,hue,LIVE}from'../model.js';
 import{ACT,CHG,INP,SUBMIT,opts,whereOpts,startTimer,timeIn,toast,refresh,icon}from'../ui.js';
 import{entryList}from'./time.js';
 import{calendar,toMin}from'../calendar.js';
@@ -23,13 +23,13 @@ function recent(t){const seen=new Set(t?[whereKey(t)]:[]),out=[];
   for(const e of rows('time').sort((a,b)=>a.start<b.start?1:-1)){const k=whereKey(e);if(!k||seen.has(k)||!whereTitle(e))continue;seen.add(k);out.push(e);if(out.length===3)break}return out}
 const current=()=>pick||levels(recent(timer())[0]||{});
 function form(t){
-  const c=current(),all=areas(),rec=recent(t),inKind=a=>!c.k||(a.kind||'none')===c.k,tops=all.filter(a=>!a.parent&&inKind(a)),subs=all.filter(a=>a.parent&&a.parent===c.a),scope=inScope(c.s||c.a||(c.k&&'k-'+(c.k==='none'?'':c.k)));
+  const c=current(),all=areas(),rec=recent(t),inKind=a=>!c.k||(a.kind||'none')===c.k,tops=all.filter(a=>!a.parent&&inKind(a)).sort((x,y)=>(x.id===otherId(x.kind))-(y.id===otherId(y.kind))),subs=all.filter(a=>a.parent&&a.parent===c.a),scope=inScope(c.s||c.a||(c.k&&'k-'+(c.k==='none'?'':c.k)));
   const ps=rows('projects').filter(p=>p.id===c.p||(scope(p)&&!['Published','Archived'].includes(p.status))).sort(byText(p=>p.title)),live=p=>LIVE.includes(p.status),m=p=>[p.id,p.title];
   const loose=all.some(a=>!a.kind)||rows('projects').some(p=>!areaOf(p)),sel=(f,l,o,off)=>html`<label class="field"><span>${l}</span><select data-chg="lgPick" data-f="${f}" ${off&&raw('disabled')}>${o}</select></label>`;
   return html`<section class="panel"><h2>${t?'Switch to something else':'Start an activity'}</h2>
    ${rec.length>0&&html`<div class="chips" style="margin-bottom:14px"><span class="mut sm" style="align-self:center">Recent</span>${rec.map(e=>html`<button class="areachip ${whereKey(e)===(c.p?'p:'+c.p:'a:'+(c.s||c.a))?'on':''}" data-act="lgRecent" data-v="${whereKey(e)}"><span class="dot" style="--c:${whereColor(e)}"></span>${whereTitle(e)}</button>`)}</div>`}
    <form data-submit="lgStart"><div class="lgsel">${sel('k','Kind',opts([...KINDS.map(k=>[k[0],k[1]]),...(loose?[['none',NOKIND[1]]]:[])],c.k,'All kinds'))}${sel('a','Area',opts(tops.map(m),c.a,tops.length?'Any area':'No areas yet'))}${sel('s','Sub-area',opts(subs.map(m),c.s,subs.length?'Any sub-area':'None'),!subs.length)}
-    ${sel('p','Project',html`<option value="">${c.a?'No project, only the area':'Choose a project'}</option><optgroup label="In progress">${opts(ps.filter(live).map(m),c.p)}</optgroup><optgroup label="Other">${opts(ps.filter(p=>!live(p)).map(m),c.p)}</optgroup>`)}</div>
+    ${sel('p','Project',html`<option value="">${c.a||c.k?'Other (no project)':'Choose a project'}</option><optgroup label="In progress">${opts(ps.filter(live).map(m),c.p)}</optgroup><optgroup label="Not in progress">${opts(ps.filter(p=>!live(p)).map(m),c.p)}</optgroup>`)}</div>
    <div class="lgstart"><input id="lgdesc" data-inp="lgDesc" value="${desc}" placeholder="What are you doing? (optional)" autocomplete="off" aria-label="What are you doing"><button class="btn startbtn">${icon('play')}${t?'Switch':'Start'}</button></div></form></section>`}
 let desc='';
 const begin=t=>{pick=null;desc='';startTimer(t);document.getElementById('main').scrollTop=0};
@@ -37,7 +37,9 @@ CHG.lgPick=el=>{const c=current(),v=el.value,f=el.dataset.f;
   pick=f==='k'?{k:v,a:'',s:'',p:''}:f==='a'?(v?levels({area_id:v}):{...c,a:'',s:'',p:''}):f==='s'?{...c,s:v,p:''}:v?levels({project_id:v}):{...c,p:''};refresh()};
 ACT.lgRecent=el=>{pick=levels(unWhere(el.dataset.v));refresh()};
 INP.lgDesc=el=>{desc=el.value};
-SUBMIT.lgStart=()=>{const c=current(),d=desc.trim();if(!c.p&&!c.a&&(c.k||!d)){toast('Choose an area or a project first');return}
+/** Only a kind chosen: the time goes to that kind's area 'Other', which is made when first needed. */
+const otherArea=k=>(get('areas',otherId(k))||put('areas',{id:otherId(k),title:'Other',kind:k,parent_id:''})).id;
+SUBMIT.lgStart=()=>{const c={...current()},d=desc.trim();if(!c.p&&!c.a&&c.k&&c.k!=='none')c.a=otherArea(c.k);if(!c.p&&!c.a&&(c.k||!d)){toast('Choose an area or a project first');return}
   begin({project_id:c.p,area_id:c.p?'':c.s||c.a,desc:d})};
 ACT.lgPlan=el=>{const p=get('plan_items',el.dataset.id);begin({project_id:p.project_id||'',area_id:p.area_id||'',task_id:p.task_id||'',desc:p.title})};
 INP.timerDesc=el=>{const t=timer();if(t)setTimer({...t,desc:el.value})};
