@@ -117,3 +117,17 @@ dialog h2{font-size:18px;margin-bottom:14px}
 .lnk{font:inherit;color:var(--acc-text);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline}
 .seg a{color:var(--mut);text-decoration:none;border-radius:5px;padding:4px 12px}
 .seg a.on{background:var(--raised);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
+
+/* Projects: whole titles in the table, and the List view */
+.board.fullnames .name{padding:8px 0;flex-wrap:wrap;gap:4px 8px}
+.board.fullnames .name>a{flex:1 1 calc(100% - 20px);white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.35}
+.board.fullnames td.fillcell{position:relative}
+.board.fullnames td.fillcell>.fill{position:absolute;inset:0;height:auto}
+.plines{border:1px solid var(--line);border-left:6px solid var(--c,var(--empty));border-radius:var(--r);background:var(--surface);overflow:hidden}
+.pline{display:block;padding:11px 14px;border-bottom:1px solid var(--line2)}
+.pline:last-child{border-bottom:0}
+article.pline:hover{background:var(--hover)}
+form.pline{padding:4px 8px}
+.ptl{display:block;color:var(--ink);font-weight:550;line-height:1.4;text-decoration:none;overflow-wrap:anywhere}
+.ptl:hover{color:var(--acc-text);text-decoration:underline}
+.pmeta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;margin-top:6px;font-size:13px;color:var(--mut)}

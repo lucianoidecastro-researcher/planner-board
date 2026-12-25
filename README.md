@@ -37,6 +37,7 @@ iPhone  <-->  private GitHub repository  <-->  browser on the Mac  <-->  ~/Plann
 | | Time history | Entries, and totals by activity, kind, area, sub-area, project or co-author |
 | Projects | Projects | Main board: grouped table, filtered by kind, area or sub-area |
 | | (one project) | Tasks, submissions (research and books), time, notes, people and links |
+| | (List view) | Same projects with the whole title on its own line and the details below |
 | | Kanban | Projects by status, one board per kind or area |
 | | Timeline | Projects from start to due date |
 | | Areas | Add, edit and move areas and sub-areas; sort many projects at once |
