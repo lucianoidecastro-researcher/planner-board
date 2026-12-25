@@ -1,21 +1,21 @@
 // Projects: the main board. Table with coloured groups, or Kanban by status.
 import{html,hm,sum,byText,plural}from'../util.js';
 import{rows,get,put,ui,setUi}from'../store.js';
-import{FIELDS,KINDS,NOKIND,TYPES,LIVE,areas,areaOf,areaName,topOf,kindInfo,inScope,newType,peopleOf,tasksOf,nextDue,len}from'../model.js';
+import{FIELDS,KINDS,NOKIND,TYPES,LIVE,areas,areaOf,areaName,topOf,kindInfo,inScope,inView,seatIn,alsoOf,newType,peopleOf,tasksOf,nextDue,len}from'../model.js';
 import{ACT,CHG,INP,SUBMIT,DROP,cell,tag,avatars,battery,due,progress,groupHead,opts,areaOpts,setField,openDialog,closeDialog,toast,refresh}from'../ui.js';
 
 const hoursBy=()=>{const m={};rows('time').forEach(e=>{m[e.project_id]=(m[e.project_id]||0)+len(e)});return m};
 /** areaId: an area, a sub-area or 'k-<kind>'. only: 'none' shows projects of the area that have no sub-area. */
 export function projects(areaId='',only='',board=false){
   const base=board?'kanban':'projects',here=(areaId&&'/'+areaId)+(only&&'/'+only);
-  const every=areas(),area=every.find(a=>a.id===areaId),kind=areaId.startsWith('k-')?kindInfo(areaId.slice(2)):null,top=topOf(area),subs=top?every.filter(a=>a.parent===top.id):[],inTop=top?rows('projects').filter(inScope(top.id)):[],H=hoursBy(),q=ui.q.toLowerCase();
-  const all=rows('projects').filter(inScope(area||kind?areaId:'')).filter(p=>only!=='none'||p.area_id===areaId);
+  const every=areas(),area=every.find(a=>a.id===areaId),kind=areaId.startsWith('k-')?kindInfo(areaId.slice(2)):null,top=topOf(area),subs=top?every.filter(a=>a.parent===top.id):[],inTop=top?rows('projects').filter(inView(top.id)):[],seat=seatIn(area||kind?areaId:''),H=hoursBy(),q=ui.q.toLowerCase();
+  const all=rows('projects').filter(p=>seat(p)!==null&&(only!=='none'||seat(p)===areaId)),guests=rows('projects').some(p=>alsoOf(p).length);
   let list=all.filter(p=>(!q||p.title.toLowerCase().includes(q))&&(!ui.fs||(ui.fs==='_live'?LIVE.includes(p.status):p.status===ui.fs))&&(!ui.fp||peopleOf(p.id).some(x=>x.id===ui.fp)))
     .map(p=>({...p,_due:nextDue(p),_h:H[p.id]||0}));
   list.sort(ui.sort==='due'?(a,b)=>(a._due||'9').localeCompare(b._due||'9'):ui.sort==='hours'?(a,b)=>b._h-a._h:byText(p=>p.title));
   return html`<div class="head"><h1>${area?areaName(area):kind?kind[1]:board?'Kanban':'Projects'}</h1><span class="sub">${list.length===all.length?plural(all.length,'project'):list.length+' of '+all.length}</span><span class="sp"></span><nav class="seg" aria-label="View">${[['projects','Table'],['kanban','Kanban']].map(([k,l])=>html`<a class="${k===base?'on':''}" href="#${k+here}">${l}</a>`)}</nav></div>
-  ${subs.length>0&&html`<div class="chips" style="margin-bottom:14px">${[[top.id,'','All',inTop.length],...subs.map(s=>[s.id,'',s.title,inTop.filter(p=>p.area_id===s.id).length]),[top.id,'none','No sub-area',inTop.filter(p=>p.area_id===top.id).length]].map(([id,o,l,n])=>html`<a class="areachip ${id===areaId&&only===o?'on':''}" style="--c:${top.color}" href="#${base}/${id}${o&&'/'+o}">${l} <span class="mut num">${n}</span></a>`)}</div>`}
-  <div class="tools"><select data-chg="pArea" aria-label="Area">${areaOpts(areaId,'All areas',true)}</select><input id="pq" class="grow" type="search" data-inp="pSearch" placeholder="Search projects" aria-label="Search projects" value="${ui.q}">
+  ${subs.length>0&&html`<div class="chips" style="margin-bottom:14px">${[[top.id,'','All',inTop.length],...subs.map(s=>[s.id,'',s.title,inTop.filter(inView(s.id)).length]),[top.id,'none','No sub-area',inTop.filter(p=>seatIn(top.id)(p)===top.id).length]].map(([id,o,l,n])=>html`<a class="areachip ${id===areaId&&only===o?'on':''}" style="--c:${top.color}" href="#${base}/${id}${o&&'/'+o}">${l} <span class="mut num">${n}</span></a>`)}</div>`}
+  <div class="tools"><select data-chg="pArea" aria-label="Area">${areaOpts(areaId,'All areas',true)}</select>${(area||kind)&&(guests||ui.mainOnly)&&html`<select data-chg="pSet" data-f="mainOnly" aria-label="Secondary areas">${opts([['','Main and secondary'],['1','Main area only']],ui.mainOnly)}</select>`}<input id="pq" class="grow" type="search" data-inp="pSearch" placeholder="Search projects" aria-label="Search projects" value="${ui.q}">
    <select data-chg="pSet" data-f="fs" aria-label="Status filter">${opts([['_live','In progress'],...FIELDS['projects.status']],ui.fs,'All statuses')}</select>
    <select data-chg="pSet" data-f="fp" aria-label="Co-author filter">${opts(rows('people').sort(byText(p=>p.name)).map(p=>[p.id,p.name]),ui.fp,'All co-authors')}</select>
    ${!board&&html`<select data-chg="pSet" data-f="group" aria-label="Group by">${opts([['area','Group by area'],['status','Group by status'],['kind','Group by kind']],ui.group)}</select>`}${board&&html`<select data-chg="pSet" data-f="kgroup" aria-label="Boards">${opts([['kind','One board per kind'],['area','One board per area'],['','One board']],ui.kgroup)}</select>`}
@@ -28,20 +28,23 @@ function groups(list,area,only,kind){
   const gs=areaGroups(list,area,only,kind);return ui.q||ui.fs||ui.fp?gs.filter(g=>g.ps.length):gs}
 const kindGroups=list=>[...KINDS,NOKIND].map(k=>({key:k[0],title:k[1],color:k[2],f:'',ps:list.filter(inScope('k-'+k[0]))})).filter(g=>g.ps.length);
 function areaGroups(list,area,only,kind){
+  // Each project shows once: by its main area, or by a secondary area when only that one is in view.
+  const seat=seatIn(area?area.id:kind?'k-'+kind[0]:''),at=v=>{const f=inScope(v);return p=>f({area_id:seat(p)})};
   const every=areas(),kids=area&&!only?every.filter(a=>a.parent===area.id):[];
   // Inside an area: one group per sub-area. Elsewhere: one group per area, sub-areas included.
-  const gs=kids.length?[...kids.map(a=>({key:a.id,title:a.title,color:a.color,f:'area_id',ps:list.filter(p=>p.area_id===a.id)})),{key:area.id,title:'No sub-area',color:'#6d7485',f:'area_id',ps:list.filter(p=>p.area_id===area.id)}]
-    :(area?[area]:every.filter(a=>!a.parent&&(!kind||a.kind===kind[0]))).map(a=>({key:a.id,title:a.title,color:a.color,f:'area_id',ps:list.filter(inScope(a.id))}));
-  const none=list.filter(p=>!areaOf(p));if(none.length||(!area&&!gs.length))gs.push({key:'',title:'No area',color:'#6d7485',f:'area_id',ps:none});
+  const gs=kids.length?[...kids.map(a=>({key:a.id,title:a.title,color:a.color,f:'area_id',ps:list.filter(p=>seat(p)===a.id)})),{key:area.id,title:'No sub-area',color:'#6d7485',f:'area_id',ps:list.filter(p=>seat(p)===area.id)}]
+    :(area?[area]:every.filter(a=>!a.parent&&(!kind||a.kind===kind[0]))).map(a=>({key:a.id,title:a.title,color:a.color,f:'area_id',ps:list.filter(at(a.id))}));
+  const none=list.filter(p=>!areaOf(p)&&!seat(p));if(none.length||(!area&&!gs.length))gs.push({key:'',title:'No area',color:'#6d7485',f:'area_id',ps:none});
   return gs}
 const sortHead=(k,l)=>html`<th aria-sort="${ui.sort===k?(k==='hours'?'descending':'ascending'):'none'}"><button data-act="pSort" data-v="${k}" class="${ui.sort===k?'on':''}">${l}${ui.sort===k?(k==='hours'?' ↓':' ↑'):''}</button></th>`;
 function table(list,area,total,only,kind){
   const gs=groups(list,area,only,kind);
   if(!gs.length)return html`<div class="panel empty">${total?'No project matches these filters.':'No projects yet. Use New at the top to add the first one.'}</div>`;
+  const home=inScope(area?area.id:kind?'k-'+kind[0]:'');
   return gs.map(g=>html`<section class="group">${groupHead('p-'+g.f+g.key,g.title,g.ps.length,g.color)}${!ui.shut['p-'+g.f+g.key]&&html`<div class="bwrap" style="--c:${g.color}"><table class="board" style="min-width:920px">
    <colgroup><col><col style="width:104px"><col style="width:136px"><col style="width:104px"><col style="width:128px"><col style="width:140px"><col style="width:92px"></colgroup>
    <thead><tr><th class="first">Project</th><th>Co-authors</th><th>Status</th><th>Priority</th>${sortHead('due','Next deadline')}<th>Tasks</th>${sortHead('hours','Hours')}</tr></thead><tbody>
-   ${g.ps.map(p=>html`<tr class="r"><td class="first"><div class="name">${ui.group!=='area'&&html`<span class="dot" style="--c:${(areaOf(p)||{}).color||'var(--empty)'}" data-tip="${(areaOf(p)||{}).title||'No area'}"></span>`}<a href="#project/${p.id}">${p.title}</a>${!area&&(areaOf(p)||{}).parent&&html`<span class="subtag">${areaOf(p).title}</span>`}</div></td><td>${avatars(peopleOf(p.id),3)}</td><td class="fillcell">${cell('projects',p,'status')}</td><td class="fillcell">${cell('projects',p,'priority')}</td><td>${due(p._due)}</td><td>${progress(tasksOf(p.id))}</td><td class="num">${p._h?hm(p._h):html`<span class="mut">–</span>`}</td></tr>`)}
+   ${g.ps.map(p=>html`<tr class="r"><td class="first"><div class="name">${ui.group!=='area'&&html`<span class="dot" style="--c:${(areaOf(p)||{}).color||'var(--empty)'}" data-tip="${(areaOf(p)||{}).title||'No area'}"></span>`}<a href="#project/${p.id}">${p.title}</a>${!area&&(areaOf(p)||{}).parent&&html`<span class="subtag">${areaOf(p).title}</span>`}${!home(p)?html`<span class="subtag" data-tip="Main area: ${areaName(areaOf(p))||'none'}">2nd</span>`:alsoOf(p).length>0&&html`<span class="subtag" data-tip="Also in: ${alsoOf(p).map(areaName).join(', ')}">+${alsoOf(p).length}</span>`}</div></td><td>${avatars(peopleOf(p.id),3)}</td><td class="fillcell">${cell('projects',p,'status')}</td><td class="fillcell">${cell('projects',p,'priority')}</td><td>${due(p._due)}</td><td>${progress(tasksOf(p.id))}</td><td class="num">${p._h?hm(p._h):html`<span class="mut">–</span>`}</td></tr>`)}
    ${g.f&&html`<tr class="addrow"><td class="first" colspan="7"><form data-submit="projAdd" data-f="${g.f}" data-v="${g.key}" data-id="${area?area.id:''}"><input class="inline" id="addp-${g.f}-${g.key}" name="title" placeholder="+ Add project" autocomplete="off" aria-label="Add project to ${g.title}"></form></td></tr>`}
    ${g.ps.length>0&&html`<tr class="sumrow"><td class="first"></td><td></td><td>${battery('projects.status',g.ps,'status')}</td><td>${battery('projects.priority',g.ps,'priority')}</td><td></td><td></td><td class="num">${hm(sum(g.ps,p=>p._h))}</td></tr>`}
    </tbody></table></div>`}</section>`)}

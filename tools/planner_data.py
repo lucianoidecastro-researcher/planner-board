@@ -103,6 +103,12 @@ def _check(t, r, ids):
             raise ValueError(f'{t} {r["id"]}: {f} {v!r} is not valid')
 
 
+def _check_also(t, r, ids):
+    also = r.get('also_ids', [])
+    if not isinstance(also, list) or any(a not in ids['areas'] for a in also):
+        raise ValueError(f'{t} {r["id"]}: also_ids {also!r} is not a list of existing areas')
+
+
 def apply(changes):
     """Applies all changes or, if any is wrong, none."""
     with locked():
@@ -124,6 +130,7 @@ def apply(changes):
         for t, r in touched:
             if not r.get('x'):
                 _check(t, r, ids)
+                _check_also(t, r, ids)
         _backup('before-' + datetime.datetime.now().strftime('%Y-%m-%d-%H%M%S-%f'))
         _write(FILE, data)
     return [(t, r['id']) for t, r in touched]

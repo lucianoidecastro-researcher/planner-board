@@ -2,7 +2,7 @@
 import{html,raw,$}from'./util.js';
 import{rows,timer,isSample,ui,onOtherTab}from'./store.js';
 import{start,listen,status}from'./sync.js';
-import{KINDS,NOKIND,areas,overdue,whereTitle,inScope,LIVE}from'./model.js';
+import{KINDS,NOKIND,areas,overdue,whereTitle,inView,LIVE}from'./model.js';
 import{ACT,CHG,INP,SUBMIT,DROP,icon,onRefresh,refresh,openMenu,closeMenu,openDialog,closeDialog,openTask,keyOf,tidyTime}from'./ui.js';
 import{projects,openProject}from'./pages/projects.js';
 import{project}from'./pages/project.js';
@@ -30,7 +30,7 @@ function drawSide(page,arg){
   const late=overdue().length,cur=page==='project'?'projects':page;
   const link=([k,l],n)=>html`<a class="navlink ${cur===k?'on':''}" href="#${k}" ${cur===k&&raw('aria-current="page"')}>${icon(k)}<span class="txt">${l}</span>${n}</a>`;
   const all=areas(),base=page==='kanban'?'kanban':'projects',on=v=>page===base&&arg===v;
-  const areaLink=a=>html`<a class="navlink ${a.parent?'subnav':''} ${on(a.id)?'on':''}" href="#${base}/${a.id}"><span class="dot" style="--c:${a.color}"></span><span class="txt">${a.title}</span><span class="n">${rows('projects').filter(inScope(a.id)).filter(p=>LIVE.includes(p.status)).length||''}</span></a>`;
+  const areaLink=a=>html`<a class="navlink ${a.parent?'subnav':''} ${on(a.id)?'on':''}" href="#${base}/${a.id}"><span class="dot" style="--c:${a.color}"></span><span class="txt">${a.title}</span><span class="n">${rows('projects').filter(inView(a.id)).filter(p=>LIVE.includes(p.status)).length||''}</span></a>`;
   $('#side').innerHTML=html`<div class="brand"><img src="icon.svg" alt="">Planner</div>
    ${MENU.map(([t,ls])=>html`<div class="navlabel">${t}</div>${ls.map(l=>link(l,l[0]==='tasks'&&late>0&&html`<span class="n late" data-tip="Overdue tasks">${late}</span>`))}`)}
    ${[...KINDS,NOKIND].map(k=>{const as=all.filter(a=>!a.parent&&a.kind===k[0]);return as.length>0&&html`<a class="navlabel ${on('k-'+k[0])?'on':''}" href="#${base}/k-${k[0]}">${k[1]}</a>${as.map(a=>html`${areaLink(a)}${(on(a.id)||all.some(x=>x.parent===a.id&&on(x.id)))&&all.filter(x=>x.parent===a.id).map(areaLink)}`)}`})}

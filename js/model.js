@@ -1,5 +1,5 @@
 // What the planner knows about: allowed values with their colours, and questions asked of the data.
-import{rows,get}from'./store.js';
+import{rows,get,ui}from'./store.js';
 import{today,addDays,weekStart,mins,sum}from'./util.js';
 
 // [value stored, label shown, colour]. All colours carry white text at 4.5:1 or better.
@@ -37,6 +37,12 @@ export const within=id=>[id,...areas().filter(a=>a.parent===id).map(a=>a.id)];
 export function inScope(v){if(!v)return()=>true;
   if(v.startsWith('k-')){const k=v.slice(2),ids=new Set(areas().filter(a=>a.kind===k).map(a=>a.id)),any=new Set(areas().map(a=>a.id));return p=>ids.has(p.area_id)||(!k&&!any.has(p.area_id))}
   const ids=within(v);return p=>ids.includes(p.area_id)}
+/** Secondary areas of a project: ids in also_ids that still exist and are not its main area. */
+export function alsoOf(p){if(!Array.isArray(p.also_ids)||!p.also_ids.length)return[];const all=areas();return p.also_ids.map(id=>all.find(a=>a.id===id)).filter(a=>a&&a.id!==p.area_id)}
+/** Where a project sits within a scope: its main area, else its first secondary area there, else nothing. */
+export function seatIn(v){const main=inScope(v);return p=>main(p)?p.area_id||'':ui.mainOnly?null:(alsoOf(p).find(a=>main({area_id:a.id}))||{id:null}).id}
+/** Like inScope, but counts secondary areas too, unless the user chose main areas only. Never use it to add up time. */
+export function inView(v){const seat=seatIn(v);return p=>seat(p)!==null}
 export const canSubmit=p=>(typeOf(p)!=='other'&&['','thinker'].includes((areaOf(p)||{kind:''}).kind))||rows('submissions').some(s=>s.project_id===p.id);
 /** Type for a new project: like the others in its area. */
 export function newType(area_id){const a=areas().find(x=>x.id===area_id);if(a&&!['','thinker'].includes(a.kind))return'other';

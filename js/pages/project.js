@@ -1,7 +1,7 @@
 // One project: key facts on top, then tabs.
 import{html,hm,httpsUrl,byText}from'../util.js';
-import{rows,get,put,remove}from'../store.js';
-import{TYPES,typeOf,canSubmit,topOf,areaOf,peopleOf,tasksOf,isOpen,minutes}from'../model.js';
+import{rows,get,put,patch,remove}from'../store.js';
+import{TYPES,alsoOf,areaName,typeOf,canSubmit,topOf,areaOf,peopleOf,tasksOf,isOpen,minutes}from'../model.js';
 import{ACT,CHG,SUBMIT,cell,opts,areaOpts,taskTable,toast,refresh,icon}from'../ui.js';
 import{entryList}from'./time.js';
 import{subTable}from'./submissions.js';
@@ -23,6 +23,7 @@ export function project(id,tab='tasks'){
    <div class="facts" style="margin-top:12px"><div class="fact"><span>Status</span>${cell('projects',p,'status')}</div><div class="fact"><span>Priority</span>${cell('projects',p,'priority')}</div>
     <div class="fact"><span>Area</span><select data-chg="field" data-t="projects" data-id="${id}" data-f="area_id" aria-label="Area">${areaOpts(p.area_id,'No area')}</select></div>
     <div class="fact"><span>Start</span>${inp('start','date')}</div><div class="fact"><span>Due</span>${inp('due','date')}</div><div class="fact"><span>Hours logged</span><div class="val num">${hm(minutes(es))}</div></div></div>
+   <div class="also"><span class="mut">Also in</span>${alsoOf(p).map(x=>html`<span class="chip">${areaName(x)}<button data-act="alsoDel" data-id="${id}" data-v="${x.id}" aria-label="Remove ${areaName(x)}">✕</button></span>`)}<select data-chg="alsoAdd" data-id="${id}" aria-label="Add a secondary area">${areaOpts('','+ Secondary area')}</select></div>
    <nav class="tabs" aria-label="Project sections">${names.map(([k,l,n])=>html`<a href="#project/${id}/${k}" class="${tab===k?'on':''}">${l}${n>0&&' '+n}</a>`)}</nav>${TABS[tab]()}`}
 function details(p,ps){
   const id=p.id,free=rows('people').filter(x=>!ps.some(y=>y.id===x.id)).sort(byText(x=>x.name));
@@ -34,6 +35,9 @@ function details(p,ps){
    ${p.overleaf&&html`<a class="btn" target="_blank" rel="noopener" href="https://www.overleaf.com/project/${encodeURIComponent(p.overleaf)}">Open in Overleaf</a> `}${gh&&html`<a class="btn" target="_blank" rel="noopener" href="${gh}">Open in GitHub</a>`}
    <label class="field" style="margin-top:12px"><span>Type (research and books have a Submissions tab)</span><select data-chg="field" data-t="projects" data-id="${id}" data-f="kind">${opts(TYPES,typeOf(p))}</select></label></div></div>
    <button class="btn bad" data-act="projDel" data-id="${id}">Delete project</button>`}
+const setAlso=(id,ids)=>patch('projects',id,{also_ids:ids});
+CHG.alsoAdd=el=>{const p=get('projects',el.dataset.id),v=el.value;if(!v)return;if(v===p.area_id)toast('That is already the main area');else setAlso(p.id,[...new Set([...alsoOf(p).map(a=>a.id),v])]);refresh()};
+ACT.alsoDel=el=>{const id=el.dataset.id,was=get('projects',id).also_ids;setAlso(id,was.filter(x=>x!==el.dataset.v));toast('Secondary area removed',()=>setAlso(id,was));refresh()};
 SUBMIT.ppAdd=(f,d)=>{const n=d.name.trim();if(!n)return;const pe=rows('people').find(x=>x.name.toLowerCase()===n.toLowerCase())||put('people',{id:'h'+crypto.randomUUID().slice(0,12),name:n});
   if(!peopleOf(f.dataset.id).some(x=>x.id===pe.id))put('project_people',{id:'x'+crypto.randomUUID().slice(0,12),project_id:f.dataset.id,person_id:pe.id});refresh()};
 ACT.ppDel=el=>{toast('Co-author removed from this project',remove(['project_people',el.dataset.id]));refresh()};

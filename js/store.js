@@ -64,5 +64,5 @@ export function importAll(text){
   const n=mergeIn(j);save();return n;
 }
 // How you left each page (view, filters, closed groups). Kept on this device only.
-export const ui={group:'area',kgroup:'kind',kdone:false,sort:'',q:'',fs:'',fp:'',ta:'',shut:{},span:6,tr:'week',tg:'activity',theme:'',...read(UIKEY)};
+export const ui={group:'area',kgroup:'kind',kdone:false,sort:'',q:'',fs:'',fp:'',ta:'',mainOnly:'',shut:{},span:6,tr:'week',tg:'activity',theme:'',...read(UIKEY)};
 export function setUi(ch){Object.assign(ui,ch);try{localStorage.setItem(UIKEY,JSON.stringify(ui))}catch{}}

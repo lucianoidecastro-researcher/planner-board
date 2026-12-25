@@ -78,7 +78,7 @@ tools/planner_data.py reads, checks and changes the data file, with backups
 
 ## Records
 
-Eleven tables: `areas`, `activity_types`, `projects`, `people`, `project_people`, `outlets`, `hosts` (universities and conferences), `submissions`, `tasks`, `plan_items`, `time`. Each record is `{id, ..., u: last change in ms, x: 1 if deleted}`, as in the first planner. New optional fields: `projects.start`, `projects.due`, `tasks.priority`, `tasks.estimate`, `areas.color`, `areas.kind`, `areas.parent_id`, `plan_items.start`, `plan_items.end`, `plan_items.area_id`, `time.area_id`.
+Eleven tables: `areas`, `activity_types`, `projects`, `people`, `project_people`, `outlets`, `hosts` (universities and conferences), `submissions`, `tasks`, `plan_items`, `time`. Each record is `{id, ..., u: last change in ms, x: 1 if deleted}`, as in the first planner. New optional fields: `projects.start`, `projects.due`, `tasks.priority`, `tasks.estimate`, `areas.color`, `areas.kind`, `areas.parent_id`, `plan_items.start`, `plan_items.end`, `plan_items.area_id`, `time.area_id`, `projects.also_ids` (secondary areas; lists show them; time reports count hours only in the main area).
 
 ## Open it on this computer
 

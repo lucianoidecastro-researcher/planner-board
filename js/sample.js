@@ -12,6 +12,7 @@ export function sample(){
     ['Robust intervals for small samples',2,'Active','High',-45,75,'research'],['A faster bootstrap for panels',2,'Active','Medium',-120,55,'research'],['Notes on missing data',2,'Published','Low',-330,-60,'research'],['Simulation toolkit',2,'Backlog','Low',30,140,'research'],
     ['Handbook chapter on inequality',3,'Active','Medium',-30,95,'book'],['Statistics for curious readers',3,'On hold','Low',-160,210,'book'],['Spring course redesign',4,'Active','Medium',-14,24,'admin'],['Seminar series',4,'Backlog','',10,120,'admin']];
   const projects=mk('sj',P,(r,i)=>({title:r[0],area_id:'sa'+([11,12,12,11,13,13,0,14][i]||r[1]),status:r[2],priority:r[3],start:r[4]===''?'':d(r[4]),due:r[5]===''?'':d(r[5]),kind:r[6],folder:'',overleaf:'',github:'',notes:''}));
+  projects[4].also_ids=['sa12'];
   projects[0].notes='Main question: how much do longer commutes reduce the number of applications?\n\nNext: settle the sample period before the robustness section.';
   const project_people=mk('sx',[[1,1],[1,2],[2,1],[3,3],[3,1],[5,4],[6,4],[6,5],[7,5],[9,3],[9,2],[9,4]],r=>({project_id:'sj'+r[0],person_id:'sp'+r[1]}));
   const K=[[1,'Clean the commuting sample','done','High',-9,180],[1,'Run main specification','doing','High',0,120],[1,'Draft the data section','open','Medium',2,150],[1,'Robustness: drop large cities','open','Medium',9,120],[1,'Ask Ben about travel-time data','waiting','Low',-2,20],

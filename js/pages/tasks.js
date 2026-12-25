@@ -1,10 +1,10 @@
 // My tasks: every task across projects, by when it is due.
 import{html,byText}from'../util.js';
 import{rows,ui}from'../store.js';
-import{BUCKETS,bucket,bucketDate,isOpen,inScope}from'../model.js';
+import{BUCKETS,bucket,bucketDate,isOpen,inView}from'../model.js';
 import{groupHead,taskTable,areaOpts}from'../ui.js';
 export function tasks(){
-  const inArea=new Set(rows('projects').filter(inScope(ui.ta)).map(p=>p.id));
+  const inArea=new Set(rows('projects').filter(inView(ui.ta)).map(p=>p.id));
   const all=rows('tasks').filter(t=>!ui.ta||inArea.has(t.project_id)),open=all.filter(isOpen),rank={High:0,Medium:1,Low:2};
   const order=(a,b)=>(a.due||'').localeCompare(b.due||'')||(rank[a.priority]??3)-(rank[b.priority]??3)||byText(t=>t.title)(a,b);
   const done=all.filter(t=>!isOpen(t)).sort((a,b)=>(b.u||0)-(a.u||0)).slice(0,30);
