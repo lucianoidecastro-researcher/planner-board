@@ -13,7 +13,7 @@ export const FIELDS={
 const PRIO=[['High','High','#b3261e'],['Medium','Medium','#4a5bd0'],['Low','Low','#2b7a94'],['','None','']];
 FIELDS['projects.priority']=PRIO;FIELDS['tasks.priority']=PRIO;
 /** Kinds are the fixed top level: kind > area > sub-area > project. A sub-area is an area with a parent_id. */
-export const KINDS=[['spiritual','Spiritual','#6a4ce2'],['physical','Physical','#127a57'],['social','Interpersonal','#b03a78'],['thinker','Researcher/Thinker','#1f6bc4'],['public','Public','#b45a00']];
+export const KINDS=[['spiritual','Spiritual','#6a4ce2'],['physical','Personal','#127a57'],['social','Interpersonal','#b03a78'],['thinker','Researcher/Thinker','#1f6bc4'],['public','Public','#b45a00']];
 export const NOKIND=['','Not sorted yet','#6d7485'];
 // An earlier version had 'work' and 'home'. Work now counts as Researcher/Thinker; home has no equivalent, so it shows as not sorted.
 export const kindInfo=k=>KINDS.find(o=>o[0]===(k==='work'?'thinker':k))||NOKIND;

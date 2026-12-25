@@ -47,7 +47,7 @@ iPhone  <-->  private GitHub repository  <-->  browser on the Mac  <-->  ~/Plann
 
 ## Hierarchy
 
-Kind > area > sub-area > project. Kinds are fixed in `KINDS` in `js/model.js` (Spiritual, Physical, Interpersonal, Researcher/Thinker, Public). A sub-area is a record in `areas` with a `parent_id`, and takes its kind from its area. Plans and time belong to a project, or directly to an area.
+Kind > area > sub-area > project. Kinds are fixed in `KINDS` in `js/model.js` (Spiritual, Personal, Interpersonal, Researcher/Thinker, Public; Personal is stored as `physical`). A sub-area is a record in `areas` with a `parent_id`, and takes its kind from its area. Plans and time belong to a project, or directly to an area.
 
 `projects.kind` is an older field with a different meaning: the project type (research, book, other). It decides whether submissions apply.
 
