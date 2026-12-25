@@ -65,6 +65,9 @@ const release=()=>{pointerDown=false;if(wanted)setTimeout(refresh,0)};
 addEventListener('pointerdown',e=>{pointerDown=true;if(!$('#menu').contains(e.target))closeMenu()},true);
 addEventListener('pointerup',release,true);addEventListener('pointercancel',release,true);addEventListener('dragend',release,true);
 
+// An open list can keep the mouse release to itself, so a choice counts as the release. On touch screens the list also loses focus, or the redraw would open it again.
+document.addEventListener('change',e=>{if(!e.target.matches('select'))return;pointerDown=false;if(matchMedia('(pointer:coarse)').matches)e.target.blur();if(wanted)refresh()},true);
+
 const wire=(ev,attr,reg)=>document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('[data-'+attr+']');if(el&&reg[el.dataset[attr]])reg[el.dataset[attr]](el,e)});
 // Time fields are tidied before any page sees the change.
 document.addEventListener('change',e=>{if(e.target.matches('.t24')&&!tidyTime(e.target))e.stopImmediatePropagation()},true);
