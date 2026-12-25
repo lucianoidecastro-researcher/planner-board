@@ -1,0 +1,7 @@
+.DS_Store
+.claude/
+*.backup.json
+seed.json
+planner.json
+PlannerPrivate/
+__pycache__/

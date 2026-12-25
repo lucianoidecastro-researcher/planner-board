@@ -1,0 +1,31 @@
+/* Every colour, size and shadow is defined here. Change the look from this file. */
+:root{
+  color-scheme:light;
+  --bg:#f3f5f9; --surface:#fff; --raised:#fff; --hover:#eef3fb; --side:#fbfcfe;
+  --ink:#20263a; --mut:#5c6479; --line:#dde1ea; --line2:#ebedf3;
+  --acc:#1766c9; --acc-ink:#fff; --acc-soft:#e3eefc; --acc-text:#1259b3;
+  --bad:#b8263f; --bad-soft:#fdebee; --ok:#0f7350; --ok-soft:#e2f5ee;
+  --chart:#257de0; --track:#e9ecf2; --empty:#c9ced9;
+  --shadow:0 1px 2px rgba(32,38,58,.06); --pop:0 8px 28px rgba(32,38,58,.2);
+  --r:8px; --row:40px; --side-w:236px; --top-h:60px;
+  --font:Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+/* Light is the normal view. Dark applies only if chosen in Settings, directly or through "Same as device". */
+@media(prefers-color-scheme:dark){:root[data-theme=auto]{
+  color-scheme:dark;
+  --bg:#141722; --surface:#1d2130; --raised:#262b3d; --hover:#282e42; --side:#191d2a;
+  --ink:#e8eaf2; --mut:#a2a9bd; --line:#343a4e; --line2:#2a3042;
+  --acc:#2f7de0; --acc-soft:#20365a; --acc-text:#8dbcf7;
+  --bad:#ff8c9d; --bad-soft:#43232d; --ok:#5fd3a5; --ok-soft:#1b3a33;
+  --chart:#338ced; --track:#2c3247; --empty:#4a5168;
+  --shadow:none; --pop:0 10px 30px rgba(0,0,0,.55);
+}}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#141722; --surface:#1d2130; --raised:#262b3d; --hover:#282e42; --side:#191d2a;
+  --ink:#e8eaf2; --mut:#a2a9bd; --line:#343a4e; --line2:#2a3042;
+  --acc:#2f7de0; --acc-soft:#20365a; --acc-text:#8dbcf7;
+  --bad:#ff8c9d; --bad-soft:#43232d; --ok:#5fd3a5; --ok-soft:#1b3a33;
+  --chart:#338ced; --track:#2c3247; --empty:#4a5168;
+  --shadow:none; --pop:0 10px 30px rgba(0,0,0,.55);
+}

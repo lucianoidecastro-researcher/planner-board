@@ -1,0 +1,67 @@
+// What the planner knows about: allowed values with their colours, and questions asked of the data.
+import{rows,get}from'./store.js';
+import{today,addDays,weekStart,mins,sum}from'./util.js';
+
+// [value stored, label shown, colour]. All colours carry white text at 4.5:1 or better.
+// Projects keep the first planner's stored words, so its data still fits: 'Under review' is any work sent off
+// and awaiting a decision (a paper, a client proposal), 'Published' is anything finished.
+export const FIELDS={
+  'projects.status':[['Idea','Idea','#7a55e8'],['Backlog','Backlog','#5f6b85'],['Active','Active','#b45a00'],['Under review','Submitted','#1f6bc4'],['Resubmit','To revise','#c22f5a'],['Published','Completed','#127a57'],['On hold','On hold','#82651a'],['Unclassified','Unclassified','#6d7485'],['Archived','Archived','#4b5264']],
+  'tasks.status':[['open','To do','#5f6b85'],['doing','In progress','#b45a00'],['waiting','Waiting','#7a55e8'],['done','Done','#127a57']],
+  'submissions.status':[['Unknown','Unknown','#6d7485'],['Planned','Planned','#5f6b85'],['Submitted','Submitted','#7a55e8'],['Under review','Under review','#1f6bc4'],['Revise & resubmit','Revise & resubmit','#b45a00'],['Accepted','Accepted','#127a57'],['Rejected','Rejected','#c22f5a'],['Withdrawn','Withdrawn','#4b5264']],
+};
+const PRIO=[['High','High','#b3261e'],['Medium','Medium','#4a5bd0'],['Low','Low','#2b7a94'],['','None','']];
+FIELDS['projects.priority']=PRIO;FIELDS['tasks.priority']=PRIO;
+/** Kinds are the fixed top level: kind > area > sub-area > project. A sub-area is an area with a parent_id. */
+export const KINDS=[['spiritual','Spiritual','#6a4ce2'],['physical','Physical','#127a57'],['social','Interpersonal','#b03a78'],['thinker','Researcher/Thinker','#1f6bc4'],['public','Public','#b45a00']];
+export const NOKIND=['','Not sorted yet','#6d7485'];
+// An earlier version had 'work' and 'home'. Work now counts as Researcher/Thinker; home has no equivalent, so it shows as not sorted.
+export const kindInfo=k=>KINDS.find(o=>o[0]===(k==='work'?'thinker':k))||NOKIND;
+/** What sort of project it is, stored in projects.kind. Only papers and books are submitted anywhere. */
+export const TYPES=[['research','Research'],['book','Book or chapter'],['other','Other']];
+export const typeOf=p=>{const k=p.kind||'research';return TYPES.some(t=>t[0]===k)?k:'other'};
+export const HUES=['#1f6bc4','#c2540a','#0b7d68','#b03a78','#6a4ce2','#8a6400','#c22f5a','#33691e','#4b5264','#00748f'];
+/** Unknown values (for example free-text priorities from the first planner) still show, in grey. */
+export const option=(key,v)=>FIELDS[key].find(o=>o[0]===(v||''))||[v,v||'None',v?'#6d7485':''];
+export const hue=(c,i=0)=>/^#[0-9a-f]{6}$/i.test(c||'')?c:HUES[i%HUES.length];
+
+/** Every area and sub-area. parent is '' for an area; a sub-area takes its kind, and its colour unless it has one, from the area. */
+export function areas(){const all=rows('areas'),at=new Map(all.map((a,i)=>[a.id,i]));
+  return all.map((a,i)=>{const j=at.get(a.parent_id),up=j!=null&&j!==i&&!at.has(all[j].parent_id)?all[j]:null;
+    return{...a,parent:up?up.id:'',kind:kindInfo((up||a).kind)[0],color:up&&!a.color?hue(up.color,j):hue(a.color,i)}})}
+export const areaOf=p=>areas().find(a=>a.id===(p&&p.area_id));
+export const topOf=a=>a&&a.parent?areas().find(x=>x.id===a.parent):a;
+export const areaName=a=>!a?'':a.parent?topOf(a).title+' › '+a.title:a.title;
+export const within=id=>[id,...areas().filter(a=>a.parent===id).map(a=>a.id)];
+/** Projects inside 'k-<kind>', an area (with its sub-areas) or a sub-area; everything when empty. */
+export function inScope(v){if(!v)return()=>true;
+  if(v.startsWith('k-')){const k=v.slice(2),ids=new Set(areas().filter(a=>a.kind===k).map(a=>a.id)),any=new Set(areas().map(a=>a.id));return p=>ids.has(p.area_id)||(!k&&!any.has(p.area_id))}
+  const ids=within(v);return p=>ids.includes(p.area_id)}
+export const canSubmit=p=>(typeOf(p)!=='other'&&['','thinker'].includes((areaOf(p)||{kind:''}).kind))||rows('submissions').some(s=>s.project_id===p.id);
+/** Type for a new project: like the others in its area. */
+export function newType(area_id){const a=areas().find(x=>x.id===area_id);if(a&&!['','thinker'].includes(a.kind))return'other';
+  const ps=a?rows('projects').filter(inScope(topOf(a).id)):[];return ps.length&&ps.every(p=>typeOf(p)==='other')?'other':'research'}
+/* Plans, time entries and the timer belong to a project or, without one, directly to an area ("where"). */
+export const whereArea=r=>r.project_id?areaOf(get('projects',r.project_id)):areas().find(a=>a.id===r.area_id);
+export const whereTitle=r=>r.project_id?projTitle(r.project_id):areaName(whereArea(r));
+export const whereColor=r=>(whereArea(r)||{color:'#6d7485'}).color;
+export const whereKey=r=>r.project_id?'p:'+r.project_id:r.area_id?'a:'+r.area_id:'';
+export const unWhere=v=>({project_id:v&&v[0]==='p'?v.slice(2):'',area_id:v&&v[0]==='a'?v.slice(2):''});
+export const projColor=id=>{const a=areaOf(get('projects',id));return a?a.color:'#6d7485'};
+export const projTitle=id=>{const p=get('projects',id);return p?p.title:''};
+export const actType=id=>get('activity_types',id);
+export const peopleOf=pid=>rows('project_people').filter(x=>x.project_id===pid).map(x=>({link:x.id,...get('people',x.person_id)})).filter(x=>x.name);
+export const tasksOf=pid=>rows('tasks').filter(t=>t.project_id===pid);
+export const len=e=>mins(e.start,e.end);
+export const entries=(from,to)=>rows('time').filter(e=>{const d=e.start.slice(0,10);return d>=from&&d<=to});
+export const minutes=es=>sum(es,len);
+export const planFor=d=>rows('plan_items').filter(p=>p.date===d).sort((a,b)=>(a.start||'99').localeCompare(b.start||'99')||(a.o||0)-(b.o||0));
+export const isOpen=t=>t.status!=='done';
+export const LIVE=['Active','Under review','Resubmit'];
+/** Earliest of the project's own due date and its open tasks' due dates. */
+export const nextDue=p=>[...(['Published','Archived'].includes(p.status)?[]:[p.due]),...tasksOf(p.id).filter(isOpen).map(t=>t.due)].filter(Boolean).sort()[0]||'';
+export const BUCKETS=[['late','Overdue','#c22f5a'],['today','Today','#127a57'],['week','This week','#1f6bc4'],['later','Later','#7a55e8'],['none','No date','#5f6b85']];
+export function bucket(t){const d=t.due,n=today();return!d?'none':d<n?'late':d===n?'today':d<=addDays(weekStart(n),6)?'week':'later'}
+/** Date given to a task that is added inside a bucket. */
+export const bucketDate=b=>({today:today(),week:addDays(weekStart(today()),6),later:addDays(weekStart(today()),11)})[b]||'';
+export const overdue=()=>rows('tasks').filter(t=>isOpen(t)&&bucket(t)==='late');

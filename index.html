@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- Scripts load only from this site. Inline style attributes are allowed because cells and bars are coloured from data. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Planner</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<aside id="side" aria-label="Main menu"></aside>
+<div id="shell">
+  <header id="top"></header>
+  <main id="main" tabindex="-1"><p class="boot">Loading the planner. If this message stays, open the page through a web address (see README), not by double-clicking the file.</p></main>
+</div>
+<nav id="tabbar" aria-label="Main menu, phone"></nav>
+<dialog id="dialog"></dialog>
+<div id="menu" role="menu" hidden></div>
+<div id="tip" role="tooltip" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
