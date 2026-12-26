@@ -89,6 +89,8 @@ a.stat:hover{border-color:var(--acc)}
 .times{display:inline-flex;gap:6px;align-items:center;flex:none}
 .times input,.t24{width:70px;text-align:center;padding:5px 6px}
 .item.plan{flex-wrap:wrap}.item.plan .t{flex:1 1 170px}
+.dayview .mid{position:absolute;top:0;bottom:0;left:50%;border-left:1px solid var(--line)}
+.duohead{display:grid;grid-template-columns:1fr 1fr;margin-left:44px}.duohead h2{padding-left:4px}
 .slot{position:absolute;left:0;right:0;width:100%;background:none;border:0;padding:0;cursor:copy}
 .slot:hover{background:var(--hover)}
 .block.done b{text-decoration:line-through;color:var(--mut)}

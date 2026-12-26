@@ -9,6 +9,7 @@ import{project}from'./pages/project.js';
 import{tasks}from'./pages/tasks.js';
 import{timeline}from'./pages/timeline.js';
 import{todayPage,openPlan}from'./pages/today.js';
+import{daylog,compare}from'./pages/day.js';
 import{log}from'./pages/log.js';
 import{areasPage}from'./pages/areas.js';
 import{week}from'./pages/week.js';
@@ -18,9 +19,9 @@ import{lists}from'./pages/lists.js';
 import{settings}from'./pages/settings.js';
 
 /* To add a page: write js/pages/<name>.js, import it above, add it to PAGES and to MENU. */
-const PAGES={today:todayPage,log,areas:areasPage,week,tasks,projects,kanban:(a,o)=>projects(a,o,true),project,timeline,dashboard,time,lists,settings};
+const PAGES={today:todayPage,daylog,compare,log,areas:areasPage,week,tasks,projects,kanban:(a,o)=>projects(a,o,true),project,timeline,dashboard,time,lists,settings};
 const MENU=[['Plan',[['today','Plan day'],['week','Plan week'],['tasks','My tasks']]],
-  ['Log',[['log','Log time'],['time','Time history']]],
+  ['Log',[['log','Log time'],['daylog','Day log'],['compare','Plan vs log'],['time','Time history']]],
   ['Projects',[['projects','Projects'],['kanban','Kanban'],['timeline','Timeline'],['areas','Areas']]],
   ['Review',[['dashboard','Dashboard'],['lists','Lists']]]];
 const PHONE=[['log','Log'],['today','Day'],['week','Week'],['projects','Projects']];
@@ -35,8 +36,8 @@ function drawSide(page,arg){
    ${MENU.map(([t,ls])=>html`<div class="navlabel">${t}</div>${ls.map(l=>link(l,l[0]==='tasks'&&late>0&&html`<span class="n late" data-tip="Overdue tasks">${late}</span>`))}`)}
    ${[...KINDS,NOKIND].map(k=>{const as=all.filter(a=>!a.parent&&a.kind===k[0]);return as.length>0&&html`<a class="navlabel ${on('k-'+k[0])?'on':''}" href="#${base}/k-${k[0]}">${k[1]}</a>${as.map(a=>html`${areaLink(a)}${(on(a.id)||all.some(x=>x.parent===a.id&&on(x.id)))&&all.filter(x=>x.parent===a.id).map(areaLink)}`)}`})}
    <div class="side-foot">${link(['settings','Settings'])}${isSample()&&html`<div class="sample">Showing sample data. <a href="#settings">Start empty</a></div>`}</div>`;
-  const inPhone=PHONE.some(p=>p[0]===cur);
-  $('#tabbar').innerHTML=html`${PHONE.map(([k,l])=>html`<a href="#${k}" class="${cur===k?'on':''}">${icon(k)}${l}</a>`)}<button data-act="moreMenu" class="${inPhone?'':'on'}">${icon('more')}More</button>`;
+  const tab=['daylog','compare'].includes(cur)?'today':cur,inPhone=PHONE.some(p=>p[0]===tab);   // the views of a day share one button
+  $('#tabbar').innerHTML=html`${PHONE.map(([k,l])=>html`<a href="#${k}" class="${tab===k?'on':''}">${icon(k)}${l}</a>`)}<button data-act="moreMenu" class="${inPhone?'':'on'}">${icon('more')}More</button>`;
 }
 function drawTop(){
   const t=timer();
@@ -94,7 +95,7 @@ document.addEventListener('pointerover',tipOn);
 
 /* New, More, clock */
 ACT.newMenu=el=>openMenu(el,html`<button class="mi" data-act="new" data-v="task">Task</button><button class="mi" data-act="new" data-v="project">Project</button><button class="mi" data-act="new" data-v="plan">Planned activity</button><button class="mi" data-act="new" data-v="entry">Past time entry</button>`);
-ACT.new=el=>{closeMenu();const[p,a]=route();({task:()=>openTask({project_id:p==='project'?a:''}),project:()=>openProject(['projects','kanban'].includes(p)&&a&&!a.startsWith('k-')?a:''),plan:()=>openPlan({project_id:p==='project'?a:'',date:p==='today'?a:''}),entry:()=>openEntry({project_id:p==='project'?a:''})})[el.dataset.v]()};
+ACT.new=el=>{closeMenu();const[p,a]=route();({task:()=>openTask({project_id:p==='project'?a:''}),project:()=>openProject(['projects','kanban'].includes(p)&&a&&!a.startsWith('k-')?a:''),plan:()=>openPlan({project_id:p==='project'?a:'',date:['today','compare'].includes(p)?a:''}),entry:()=>openEntry({project_id:p==='project'?a:''})})[el.dataset.v]()};
 ACT.moreMenu=el=>openMenu(el,html`${[...MENU.flatMap(m=>m[1]).filter(l=>!PHONE.some(p=>p[0]===l[0])),['settings','Settings']].map(l=>html`<a class="mi" href="#${l[0]}">${l[1]}</a>`)}`);
 function tick(){const t=timer();if(!t)return;const s=Math.max(0,Math.floor((Date.now()-t.start)/1000)),p=n=>String(n).padStart(2,'0');document.querySelectorAll('[data-clock]').forEach(e=>{e.textContent=Math.floor(s/3600)+':'+p(Math.floor(s/60)%60)+':'+p(s%60)})}
 setInterval(tick,1000);
@@ -105,4 +106,6 @@ draw();
 // Records that arrive from elsewhere are shown once nothing is being typed on the page.
 const typing=()=>[...$('#main').querySelectorAll('input:not([type=checkbox],[type=search],[type=file]),textarea')].some(e=>e===document.activeElement||e.value!==e.defaultValue);
 let waiting=0;const arrive=()=>{clearTimeout(waiting);if(typing())waiting=setTimeout(arrive,1500);else refresh()};
+// These two pages show the running timer and the present time.
+setInterval(()=>{if(!document.hidden&&['daylog','compare'].includes(route()[0]))arrive()},60000);
 onOtherTab(arrive);listen(()=>{drawSync();if(route()[0]==='settings')arrive()},arrive);start();

@@ -34,6 +34,8 @@ iPhone  <-->  private GitHub repository  <-->  browser on the Mac  <-->  ~/Plann
 | | Plan week | Seven days; drag tasks onto a day |
 | | My tasks | Every task, by when it is due |
 | Log | Log time | Choose kind, area, sub-area, project (last used is preselected), then Start; starting another logs the first |
+| | Day log | One day's entries as a list and a calendar |
+| | Plan vs log | One day's plan and log side by side on one time scale |
 | | Time history | Entries, and totals by activity, kind, area, sub-area, project or co-author |
 | Projects | Projects | Main board: grouped table, filtered by kind, area or sub-area |
 | | (one project) | Tasks, submissions (research and books), time, notes, people and links |
