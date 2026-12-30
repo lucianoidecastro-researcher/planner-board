@@ -131,3 +131,4 @@ form.pline{padding:4px 8px}
 .ptl{display:block;color:var(--ink);font-weight:550;line-height:1.4;text-decoration:none;overflow-wrap:anywhere}
 .ptl:hover{color:var(--acc-text);text-decoration:underline}
 .pmeta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;margin-top:6px;font-size:13px;color:var(--mut)}
+#menu .mh{font-size:12px;font-weight:600;color:var(--mut);padding:8px 10px 2px}

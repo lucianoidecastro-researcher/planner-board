@@ -59,10 +59,10 @@ export const exportAll=()=>JSON.stringify(S.data,null,1);
 /** Adds records that are not here yet, and replaces those that are newer in the file. */
 export function importAll(text){
   const j=JSON.parse(text);
-  if(!TABLES.some(t=>Array.isArray(j&&j[t])))throw new Error('This is not a planner backup file.');
+  if(!TABLES.some(t=>Array.isArray(j&&j[t])))throw new Error('This is not a Life backup file.');
   leaveSample();
   const n=mergeIn(j);save();return n;
 }
 // How you left each page (view, filters, closed groups). Kept on this device only.
-export const ui={group:'area',kgroup:'kind',kdone:false,sort:'',q:'',fs:'',fp:'',ta:'',mainOnly:'',plist:false,shut:{},span:6,tr:'week',tg:'activity',theme:'',...read(UIKEY)};
+export const ui={group:'area',kgroup:'kind',kdone:false,sort:'',q:'',fs:'',fp:'',ta:'',mainOnly:'',plist:false,shut:{},menu:{},span:6,tr:'week',tg:'activity',theme:'',...read(UIKEY)};
 export function setUi(ch){Object.assign(ui,ch);try{localStorage.setItem(UIKEY,JSON.stringify(ui))}catch{}}

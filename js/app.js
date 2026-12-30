@@ -1,6 +1,6 @@
 // Starts the app: menu, top bar, page switching, and the event handling shared by all pages.
 import{html,raw,$}from'./util.js';
-import{rows,timer,isSample,ui,onOtherTab}from'./store.js';
+import{rows,timer,isSample,ui,setUi,onOtherTab}from'./store.js';
 import{start,listen,status}from'./sync.js';
 import{KINDS,NOKIND,areas,overdue,whereTitle,inView,LIVE}from'./model.js';
 import{ACT,CHG,INP,SUBMIT,DROP,icon,onRefresh,refresh,openMenu,closeMenu,openDialog,closeDialog,openTask,keyOf,tidyTime}from'./ui.js';
@@ -14,31 +14,38 @@ import{log}from'./pages/log.js';
 import{areasPage}from'./pages/areas.js';
 import{week}from'./pages/week.js';
 import{dashboard}from'./pages/dashboard.js';
+import{dayBoard,weekBoard,monthBoard}from'./pages/period.js';
 import{time,openEntry}from'./pages/time.js';
-import{lists}from'./pages/lists.js';
+import{lists,LISTPAGES}from'./pages/lists.js';
 import{settings}from'./pages/settings.js';
 
 /* To add a page: write js/pages/<name>.js, import it above, add it to PAGES and to MENU. */
-const PAGES={today:todayPage,daylog,compare,log,areas:areasPage,week,tasks,projects,kanban:(a,o)=>projects(a,o,true),project,timeline,dashboard,time,lists,settings};
-const MENU=[['Plan',[['today','Plan day'],['week','Plan week'],['tasks','My tasks']]],
-  ['Log',[['log','Log time'],['daylog','Day log'],['compare','Plan vs log'],['time','Time history']]],
-  ['Projects',[['projects','Projects'],['kanban','Kanban'],['timeline','Timeline'],['areas','Areas']]],
-  ['Review',[['dashboard','Dashboard'],['lists','Lists']]]];
+const PAGES={today:todayPage,daylog,compare,log,areas:areasPage,week,tasks,wtasks:tasks,projects,kanban:(a,o)=>projects(a,o,true),project,timeline,dashboard,dday:dayBoard,dweek:weekBoard,dmonth:monthBoard,time,lists,settings};
+/* The menu, by time horizon: [address, name, icon if it differs from the address]. My tasks is in two of them. */
+const MENU=[['Day',[['dday','Dashboard','dashboard'],['log','Log time'],['today','Plan day'],['daylog','Day log'],['compare','Plan vs log'],['tasks','My tasks'],['time','Time history']]],
+  ['Week',[['dweek','Dashboard','dashboard'],['week','Plan week'],['wtasks','My tasks','tasks']]],
+  ['Month',[['dmonth','Dashboard','dashboard']]],
+  ['Long-term',[['dashboard','Dashboard'],['projects','Projects'],['kanban','Kanban'],['timeline','Timeline'],['areas','Areas']]],
+  ['Lists',LISTPAGES.map(([k,l])=>['lists/'+k,l,k])]];
 const PHONE=[['log','Log'],['today','Day'],['week','Week'],['projects','Projects']];
 const route=()=>{const[p,...a]=location.hash.slice(1).split('/').map(decodeURIComponent);return PAGES[p]?[p,...a]:[innerWidth<=760?'log':'today']};
 
 function drawSide(page,arg){
-  const late=overdue().length,cur=page==='project'?'projects':page;
-  const link=([k,l],n)=>html`<a class="navlink ${cur===k?'on':''}" href="#${k}" ${cur===k&&raw('aria-current="page"')}>${icon(k)}<span class="txt">${l}</span>${n}</a>`;
+  const late=overdue().length,cur=page==='project'?'projects':page==='lists'?'lists/'+(arg||LISTPAGES[0][0]):page;
+  const link=([k,l,i],n)=>html`<a class="navlink ${cur===k?'on':''}" href="#${k}" ${cur===k&&raw('aria-current="page"')}>${icon(i||k)}<span class="txt">${l}</span>${n}</a>`;
   const all=areas(),base=page==='kanban'?'kanban':'projects',on=v=>page===base&&arg===v;
   const areaLink=a=>html`<a class="navlink ${a.parent?'subnav':''} ${on(a.id)?'on':''}" href="#${base}/${a.id}"><span class="dot" style="--c:${a.color}"></span><span class="txt">${a.title}</span><span class="n">${rows('projects').filter(inView(a.id)).filter(p=>LIVE.includes(p.status)).length||''}</span></a>`;
-  $('#side').innerHTML=html`<div class="brand"><img src="icon.svg" alt="">Planner</div>
-   ${MENU.map(([t,ls])=>html`<div class="navlabel">${t}</div>${ls.map(l=>link(l,l[0]==='tasks'&&late>0&&html`<span class="n late" data-tip="Overdue tasks">${late}</span>`))}`)}
-   ${[...KINDS,NOKIND].map(k=>{const as=all.filter(a=>!a.parent&&a.kind===k[0]);return as.length>0&&html`<a class="navlabel ${on('k-'+k[0])?'on':''}" href="#${base}/k-${k[0]}">${k[1]}</a>${as.map(a=>html`${areaLink(a)}${(on(a.id)||all.some(x=>x.parent===a.id&&on(x.id)))&&all.filter(x=>x.parent===a.id).map(areaLink)}`)}`})}
+  const lateMark=late>0&&html`<span class="n late" data-tip="Overdue tasks">${late}</span>`;
+  // A closed heading takes the highlight, and the overdue count, of what it hides.
+  const group=(t,here,body,mark)=>{const open=!!ui.menu[t];return html`<button class="navgroup ${here&&!open?'on':''}" data-act="menuFold" data-v="${t}" aria-expanded="${open?'true':'false'}">${icon('down','chev '+(open?'':'shut'))}<span class="txt">${t}</span>${!open&&mark}</button>${open&&html`<div class="navitems">${body}</div>`}`};
+  $('#side').innerHTML=html`<div class="brand"><img src="icon.svg" alt="">Life</div>
+   ${MENU.map(([t,ls])=>group(t,ls.some(l=>l[0]===cur),ls.map(l=>link(l,l[1]==='My tasks'&&lateMark)),t==='Day'&&lateMark))}
+   ${all.length>0&&group('Projects by area',page===base&&!!arg,[...KINDS,NOKIND].map(k=>{const as=all.filter(a=>!a.parent&&a.kind===k[0]);return as.length>0&&html`<a class="navlabel ${on('k-'+k[0])?'on':''}" href="#${base}/k-${k[0]}">${k[1]}</a>${as.map(a=>html`${areaLink(a)}${(on(a.id)||all.some(x=>x.parent===a.id&&on(x.id)))&&all.filter(x=>x.parent===a.id).map(areaLink)}`)}`}))}
    <div class="side-foot">${link(['settings','Settings'])}${isSample()&&html`<div class="sample">Showing sample data. <a href="#settings">Start empty</a></div>`}</div>`;
   const tab=['daylog','compare'].includes(cur)?'today':cur,inPhone=PHONE.some(p=>p[0]===tab);   // the views of a day share one button
   $('#tabbar').innerHTML=html`${PHONE.map(([k,l])=>html`<a href="#${k}" class="${tab===k?'on':''}">${icon(k)}${l}</a>`)}<button data-act="moreMenu" class="${inPhone?'':'on'}">${icon('more')}More</button>`;
 }
+ACT.menuFold=el=>{const v=el.dataset.v;setUi({menu:{...ui.menu,[v]:!ui.menu[v]}});drawSide(...route());$('#side [data-v="'+v+'"]').focus()};
 function drawTop(){
   const t=timer();
   $('#top').innerHTML=html`<button class="btn pri" data-act="newMenu" aria-haspopup="menu">${icon('plus')}New</button><span class="sp"></span><a id="sync" href="#settings" hidden></a>
@@ -55,7 +62,7 @@ function draw(){
   const a=document.activeElement,inMain=main.contains(a),key=inMain&&keyOf(a),sel=key&&/^(text|search|textarea)$/.test(a.type)?[a.selectionStart,a.selectionEnd]:null;
   const top=main.scrollTop,sc=[...main.querySelectorAll('.bwrap,.kanban,.lanes,.gantt,.weekgrid')].map(e=>e.scrollLeft);
   drawSide(page,args[0]);drawTop();main.innerHTML=PAGES[page](...args);tick();
-  document.title=(($('h1',main)||{}).textContent||'Planner').trim()+' · Planner';
+  document.title=(($('h1',main)||{}).textContent||'Life').trim()+' · Life';
   if(here===last){main.scrollTop=top;main.querySelectorAll('.bwrap,.kanban,.lanes,.gantt,.weekgrid').forEach((e,i)=>{e.scrollLeft=sc[i]||0})}else main.scrollTop=0;
   last=here;$('#tip').hidden=true;
   const f=key&&$(key,main);if(f){f.focus({preventScroll:true});if(sel)try{f.setSelectionRange(...sel)}catch{}}
@@ -96,7 +103,7 @@ document.addEventListener('pointerover',tipOn);
 /* New, More, clock */
 ACT.newMenu=el=>openMenu(el,html`<button class="mi" data-act="new" data-v="task">Task</button><button class="mi" data-act="new" data-v="project">Project</button><button class="mi" data-act="new" data-v="plan">Planned activity</button><button class="mi" data-act="new" data-v="entry">Past time entry</button>`);
 ACT.new=el=>{closeMenu();const[p,a]=route();({task:()=>openTask({project_id:p==='project'?a:''}),project:()=>openProject(['projects','kanban'].includes(p)&&a&&!a.startsWith('k-')?a:''),plan:()=>openPlan({project_id:p==='project'?a:'',date:['today','compare'].includes(p)?a:''}),entry:()=>openEntry({project_id:p==='project'?a:''})})[el.dataset.v]()};
-ACT.moreMenu=el=>openMenu(el,html`${[...MENU.flatMap(m=>m[1]).filter(l=>!PHONE.some(p=>p[0]===l[0])),['settings','Settings']].map(l=>html`<a class="mi" href="#${l[0]}">${l[1]}</a>`)}`);
+ACT.moreMenu=el=>openMenu(el,html`${[...MENU,['Other',[['settings','Settings']]]].map(([t,ls])=>html`<div class="mh">${t}</div>${ls.filter(l=>!PHONE.some(p=>p[0]===l[0])).map(l=>html`<a class="mi" href="#${l[0]}">${l[1]}</a>`)}`)}`);
 function tick(){const t=timer();if(!t)return;const s=Math.max(0,Math.floor((Date.now()-t.start)/1000)),p=n=>String(n).padStart(2,'0');document.querySelectorAll('[data-clock]').forEach(e=>{e.textContent=Math.floor(s/3600)+':'+p(Math.floor(s/60)%60)+':'+p(s%60)})}
 setInterval(tick,1000);
 

@@ -1,4 +1,4 @@
-// Dashboard: the week at a glance, what is due, and what has gone quiet.
+// Long-term dashboard: the week at a glance, what is due, and what has gone quiet.
 import{html,today,addDays,weekStart,hm,shortDay,niceDay,wday,plural,dayDiff}from'../util.js';
 import{rows}from'../store.js';
 import{FIELDS,entries,minutes,isOpen,overdue,projTitle,projColor,LIVE}from'../model.js';
@@ -11,7 +11,7 @@ export function dashboard(){
   const lastDay=id=>rows('time').filter(e=>e.project_id===id).map(e=>e.start.slice(0,10)).sort().pop();
   const quiet=ps.filter(p=>p.status==='Active').map(p=>[p,lastDay(p.id)]).filter(([,l])=>!l||dayDiff(l,t)>7).sort((a,b)=>(a[1]||'').localeCompare(b[1]||''));
   const month=entries(addDays(t,-29),t),live=ps.filter(p=>LIVE.includes(p.status)),diff=now-prev;
-  return html`<div class="head"><h1>Dashboard</h1></div>
+  return html`<div class="head"><h1>Long-term dashboard</h1></div>
   <div class="stats"><a class="stat" href="#time">Logged this week<b>${hm(now)}</b><span class="sm mut">${diff===0?'Same as':hm(Math.abs(diff))+(diff>0?' more than':' less than')} last week by this day</span></a>
    <a class="stat" href="#tasks">Open tasks<b>${open.length}</b><span class="sm ${late?'late':'mut'}">${late?late+' overdue':'None overdue'}</span></a>
    <a class="stat" href="#projects">Projects in progress<b>${live.length}</b><span class="sm mut">of ${ps.length}</span></a>

@@ -1,6 +1,6 @@
-# Planner board
+# Life
 
-A private planner for projects, tasks, daily plans and time. This is a new build. It took the first planner (`planner-app`) as a starting point and shares no files with it.
+A private app that connects projects, plans and a log of time. It was called Planner, and the folder, data file and some file names still are. This is a new build. It took the first planner (`planner-app`) as a starting point and shares no files with it.
 
 It is a static page: no build step, no libraries, no server. **All data shown on first run is made up.**
 
@@ -28,24 +28,31 @@ iPhone  <-->  private GitHub repository  <-->  browser on the Mac  <-->  ~/Plann
 
 ## Pages
 
+The menu follows time horizons. Each heading opens and closes, and stays as you left it on that device. More pages for Week and Month are planned.
+
 | Menu | Page | Purpose |
 |---|---|---|
-| Plan | Plan day | List and calendar with start and end times. No logging here |
-| | Plan week | Seven days; drag tasks onto a day |
-| | My tasks | Every task, by when it is due |
-| Log | Log time | Choose kind, area, sub-area, project (last used is preselected), then Start; starting another logs the first |
+| Day | Dashboard | Time by kind and by activity: yesterday, or another day, beside the average day |
+| | Log time | Choose kind, area, sub-area, project (last used is preselected), then Start; starting another logs the first |
+| | Plan day | List and calendar with start and end times. No logging here |
 | | Day log | One day's entries as a list and a calendar |
 | | Plan vs log | One day's plan and log side by side on one time scale |
+| | My tasks | Every task, by when it is due. Also under Week |
 | | Time history | Entries, and totals by activity, kind, area, sub-area, project or co-author |
-| Projects | Projects | Main board: grouped table, filtered by kind, area or sub-area |
+| Week | Dashboard | Like the day's, for last week and the average week |
+| | Plan week | Seven days; drag tasks onto a day |
+| Month | Dashboard | Like the day's, for last month and the average month |
+| Long-term | Dashboard | Projects by status, deadlines, quiet projects, recent hours |
+| | Projects | Main board: grouped table, filtered by kind, area or sub-area |
 | | (one project) | Tasks, submissions (research and books), time, notes, people and links |
 | | (List view) | Same projects with the whole title on its own line and the details below |
 | | Kanban | Projects by status, one board per kind or area |
 | | Timeline | Projects from start to due date |
 | | Areas | Add, edit and move areas and sub-areas; sort many projects at once |
-| Review | Dashboard | Week summary, deadlines, quiet projects |
-| | Lists | People, journals and publishers, universities and conferences, activity types |
-| | Settings | Appearance, backup |
+| Lists | One page each | People, journals and publishers, universities and conferences, activity types |
+| | Settings | Appearance, sync, backup |
+
+Averages cover the 30 days, 12 weeks or 12 months before the period shown, and leave out those with nothing logged.
 
 ## Hierarchy
 
@@ -71,6 +78,7 @@ js/sync.js            GitHub sync, encryption, and the link to the file on the M
 js/sample.js          made-up data for first run
 js/pages/*.js         one file per page
 tools/server.py       serves the page on the Mac and keeps the data file in step
+tools/open.sh         opens the page, in a chosen Chrome profile if there is one
 tools/planner_data.py reads, checks and changes the data file, with backups
 ```
 

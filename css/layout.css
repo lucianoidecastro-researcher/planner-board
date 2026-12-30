@@ -62,3 +62,12 @@ a.navlabel:hover,a.navlabel.on{color:var(--acc-text)}
 .subnav{padding-left:30px}
 .timer a.what{color:var(--ink);text-decoration:none}
 #sync{font-size:12.5px;text-decoration:none;white-space:nowrap}#sync.mut{color:var(--mut)}#sync.late{color:var(--bad)}
+
+/* Menu headings that open and close */
+.navgroup{display:flex;gap:8px;align-items:center;width:100%;min-height:38px;padding:5px 10px;margin-top:2px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-align:left;background:none;border:0;border-radius:6px;cursor:pointer}
+.navgroup:hover{background:var(--hover)}
+.navgroup.on{background:var(--acc-soft);color:var(--acc-text)}
+.navgroup .chev{width:16px;height:16px;flex:none;color:var(--mut);transition:transform .12s}
+.navgroup .chev.shut{transform:rotate(-90deg)}
+.navgroup .n{margin-left:auto;font-size:12px}
+.navitems{padding:0 0 8px 14px}

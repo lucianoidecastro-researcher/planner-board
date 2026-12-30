@@ -1,4 +1,4 @@
-// Lists: supporting information you can revise in one place. To add a list: add its table to TABLES in store.js and an entry to LISTS here.
+// Lists: supporting information, one page for each list. To add a list: add its table to TABLES in store.js and an entry to LISTS here.
 import{html,byText,hm,sum}from'../util.js';
 import{rows,get,put,remove}from'../store.js';
 import{len,projTitle,projColor,option,hue,HUES}from'../model.js';
@@ -16,13 +16,15 @@ const LISTS={
   activity_types:{label:'Activity types',name:'title',add:'Add activity type',color:true,cols:[],info:[['Time entries',130,a=>rows('time').filter(e=>e.activity_id===a.id).length||dash]],
     note:'How you were working, for example writing, reading or in a meeting. Optional: set it when you edit a time entry, and see totals in Time history.'}};
 const shared=id=>rows('project_people').filter(x=>x.person_id===id&&get('projects',x.project_id)).map(x=>x.project_id);
-let q='';
+/** [key, name] of each list, for the menu. */
+export const LISTPAGES=Object.entries(LISTS).map(([k,l])=>[k,l.label]);
+let q='',shown='';
 export function lists(key='people'){
-  if(!LISTS[key])key='people';const L=LISTS[key],all=rows(key),rs=all.map((r,i)=>[r,i]).filter(([r])=>[L.name,...L.cols.map(c=>c[0])].some(f=>String(r[f]||'').toLowerCase().includes(q.toLowerCase())));
+  if(!LISTS[key])key='people';if(key!==shown){shown=key;q=''}const L=LISTS[key],all=rows(key),rs=all.map((r,i)=>[r,i]).filter(([r])=>[L.name,...L.cols.map(c=>c[0])].some(f=>String(r[f]||'').toLowerCase().includes(q.toLowerCase())));
   if(!L.color)rs.sort(byText(([r])=>r[L.name]));
   const input=(r,[f,h,,type])=>Array.isArray(type)?html`<select class="inline" data-chg="field" data-t="${key}" data-id="${r.id}" data-f="${f}" aria-label="${h}">${opts([...type,...(r[f]&&!type.includes(r[f])?[r[f]]:[])].map(x=>[x,x]),r[f],'–')}</select>`:html`<input class="inline" type="${type||'text'}" data-chg="field" data-t="${key}" data-id="${r.id}" data-f="${f}" value="${r[f]}" aria-label="${h}">`;
   const w=250+sum(L.cols,c=>c[2])+sum(L.info,c=>c[1])+48,n=2+L.cols.length+L.info.length;
-  return html`<div class="head"><h1>Lists</h1><span class="sub">Click anything to edit it</span></div><nav class="tabs" aria-label="Lists">${Object.entries(LISTS).map(([k,l])=>html`<a href="#lists/${k}" class="${k===key?'on':''}">${l.label} ${rows(k).length}</a>`)}</nav>
+  return html`<div class="head"><h1>${L.label}</h1><span class="sub">${all.length} · Click anything to edit it</span></div>
   ${L.note&&html`<p class="mut" style="margin-bottom:14px">${L.note}</p>`}<div class="tools"><input id="lsq" class="grow" type="search" data-inp="lsSearch" value="${q}" placeholder="Search this list" aria-label="Search this list"></div>
   <div class="bwrap" style="--c:var(--acc)"><table class="board" style="min-width:${w}px"><colgroup><col>${[...L.cols.map(c=>c[2]),...L.info.map(c=>c[1])].map(x=>html`<col style="width:${x}px">`)}<col style="width:48px"></colgroup>
   <thead><tr><th class="first">Name</th>${[...L.cols.map(c=>c[1]),...L.info.map(c=>c[0])].map(h=>html`<th>${h}</th>`)}<th></th></tr></thead><tbody>

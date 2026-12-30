@@ -57,7 +57,7 @@ export async function syncNow(){
   busy=true;again=false;const c=cfg;status.github='busy';changed();
   try{for(let n=0;;n++){
       const got=await fetchBox(c,seen&&etag);let theirs={};if(got&&got.tag)etag=got.tag;
-      if(got&&got.sha!==seen){theirs=await unseal(got.box,c.key);if(mergeIn(theirs))redraw();last=theirs}
+      if(got&&got.sha!==seen){theirs=await unseal(got.box,c.key);if(mergeIn(theirs)){redraw();if(local&&!macOld)macSoon()}last=theirs}   // what came from GitHub also goes into the file on this Mac
       else if(got)theirs=last;
       if(got&&!hasNewer(theirs)){seen=got.sha;break}
       const mine=structuredClone(snapshot()),r=await gh(c,'/contents/'+PATH,{method:'PUT',body:JSON.stringify({message:'planner sync',content:b64(new TextEncoder().encode(await seal(mine,c))),...(got&&{sha:got.sha})})});

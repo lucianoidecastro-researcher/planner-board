@@ -56,7 +56,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    print(f'Planner: http://localhost:{PORT}\nData file: {planner_data.FILE}\nLeave this window open. Ctrl+C stops it.', flush=True)
+    print(f'Life: http://localhost:{PORT}\nData file: {planner_data.FILE}\nLeave this window open. Ctrl+C stops it.', flush=True)
     try:
         ThreadingHTTPServer(('127.0.0.1', PORT), Handler).serve_forever()
     except KeyboardInterrupt:

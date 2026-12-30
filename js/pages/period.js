@@ -1,0 +1,33 @@
+// Dashboards for a day, a week and a month: one period beside what is usual, which is the average of the periods before it.
+import{html,today,addDays,addMonths,weekStart,niceDay,shortDay,monthName,hm,plural}from'../util.js';
+import{entries,minutes}from'../model.js';
+import{icon}from'../ui.js';
+import{totals}from'./time.js';
+
+/* first: start of the period holding a date; step: n periods later; back: how many periods before it make the average */
+const UNITS={
+  day:{page:'dday',title:'Day dashboard',back:30,first:d=>d,step:addDays,name:niceDay,now:'Today',last:'Yesterday'},
+  week:{page:'dweek',title:'Week dashboard',back:12,first:weekStart,step:(d,n)=>addDays(d,7*n),name:d=>shortDay(d)+' to '+shortDay(addDays(d,6)),now:'This week',last:'Last week'},
+  month:{page:'dmonth',title:'Month dashboard',back:12,first:d=>d.slice(0,8)+'01',step:addMonths,name:monthName,now:'This month',last:'Last month'}};
+
+/** Two bars for each name: the period, and the average. rows: [name, minutes, average minutes] */
+const pairs=(rows,a,b)=>{const mx=Math.max(1,...rows.flatMap(r=>[r[1],r[2]]));
+  return html`<div class="legend pairkey"><span><i class="dot" style="--c:var(--chart)"></i>${a}</span><span><i class="dot" style="--c:var(--avg)"></i>${b}</span></div>
+  <div class="pairs">${rows.map(([k,x,y])=>html`<div class="pair" data-tip="${k}\n${a}: ${hm(x)}\n${b}: ${hm(y)}"><div class="k">${k}</div><div class="b"><i style="width:${x/mx*100}%"></i><i class="avg" style="width:${y/mx*100}%"></i></div><div class="num"><b>${hm(x)}</b><span class="mut">${hm(y)}</span></div></div>`)}</div>`};
+
+function page(unit,arg){
+  const U=UNITS[unit],now=U.first(today()),last=U.step(now,-1),asked=/^\d{4}-\d\d-\d\d$/.test(arg||'')?U.first(arg):last,at=asked>now?now:asked;
+  const within=s=>entries(s,addDays(U.step(s,1),-1)),es=within(at);
+  // Periods with nothing logged are left out: they are more often days without a log than days without activity.
+  const before=Array.from({length:U.back},(_,i)=>within(U.step(at,-1-i))).filter(x=>x.length),n=before.length,past=before.flat();
+  const table=by=>{const x=new Map(totals(es,by)),y=new Map(totals(past,by));
+    return[...new Set([...x.keys(),...y.keys()])].map(k=>[k,x.get(k)||0,n?(y.get(k)||0)/n:0]).sort((a,b)=>b[1]+b[2]-a[1]-a[2])};
+  const name=at===now?U.now+' so far':at===last?U.last:U.name(at),mean='Average '+unit,tot=minutes(es),avg=n?minutes(past)/n:0,diff=Math.round(tot-avg);
+  const go=k=>'#'+U.page+'/'+U.step(at,k),any=es.length||n;
+  const chart=(h,by)=>html`<section class="panel"><h2>${h}</h2>${any?pairs(table(by),name,mean):html`<p class="empty">No time logged.</p>`}</section>`;
+  return html`<div class="head"><h1>${U.title}</h1><span class="sub">${at>=last&&name+' · '}${U.name(at)}</span><span class="sp"></span><span class="nav"><a class="btn ico" href="${go(-1)}" aria-label="Previous ${unit}">${icon('left')}</a>${at<now&&html`<a class="btn ico" href="${go(1)}" aria-label="Next ${unit}">${icon('right')}</a>`}${at!==last&&html`<a class="btn" href="#${U.page}">${U.last}</a>`}</span></div>
+  <div class="stats three"><div class="stat">${name}<b>${hm(tot)}</b><span class="sm mut">logged</span></div>
+   <div class="stat">${mean}<b>${n?hm(avg):'–'}</b><span class="sm mut">${n?'from '+plural(n,unit)+' with time logged, of the '+U.back+' before':'nothing logged in the '+U.back+' '+unit+'s before'}</span></div>
+   <div class="stat">Difference<b>${n?hm(Math.abs(diff)):'–'}</b><span class="sm mut">${n>0&&(diff===0?'same as average':diff>0?'more than average':'less than average')}</span></div></div>
+  <div class="grid2 even">${chart('Time by kind','kind')}${chart('Time by activity','activity')}</div>`}
+export const dayBoard=a=>page('day',a),weekBoard=a=>page('week',a),monthBoard=a=>page('month',a);
