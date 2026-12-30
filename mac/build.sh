@@ -11,8 +11,8 @@ case $1 in
 esac
 app="build/$name.app"; rm -rf "$app"; mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/site"
 R="$app/Contents/Resources"
-cp -R ../index.html ../icon.svg ../css ../js "$R/site/"; mkdir "$R/site/tools"; cp ../tools/server.py ../tools/planner_data.py "$R/site/tools/"; cp app_server.py "$R/"
-if [[ ! -f build/icon.icns ]]; then
+cp -R ../index.html ../icon.svg ../apple-touch-icon.png ../css ../js "$R/site/"; mkdir "$R/site/tools"; cp ../tools/server.py ../tools/planner_data.py "$R/site/tools/"; cp app_server.py "$R/"
+if [[ ! -f build/icon.icns || ../icon.svg -nt build/icon.icns ]]; then
   mkdir -p build/icon.iconset
   cat > build/icon.swift <<'S'
 import Cocoa

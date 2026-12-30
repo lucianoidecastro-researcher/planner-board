@@ -64,6 +64,7 @@ Kind > area > sub-area > project. Kinds are fixed in `KINDS` in `js/model.js` (S
 
 ```
 index.html            page frame and security policy
+icon.svg              the icon; apple-touch-icon.png is the same for the iPhone Home Screen
 css/tokens.css        every colour and size: change the look here
 css/layout.css        menu, top bar, phone bar
 css/components.css    buttons, board tables, status cells, Kanban, menus, dialogs
