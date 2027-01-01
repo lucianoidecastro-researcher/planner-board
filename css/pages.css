@@ -101,8 +101,14 @@ a.stat:hover{border-color:var(--acc)}
 .runtop{display:flex;gap:14px;align-items:center}.runtop .t{flex:1;min-width:0}
 .runwhat{font-weight:600;overflow-wrap:anywhere}
 .bigclock{font-size:38px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ok)}
-.stopbtn{min-height:60px;padding:10px 24px;font-size:17px;background:#b3261e;border-color:#b3261e;color:#fff}
-.stopbtn:hover{background:#b3261e;filter:brightness(.92)}
+.stopask{margin-top:18px}.stopask p{margin:2px 0 10px}
+/* The five levels of nível de consciência, as buttons */
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lvl,.lvl:hover{min-height:56px;padding:4px;font-size:24px;font-weight:700;background:var(--c);border-color:var(--c);color:#fff}
+.lvl:hover{filter:brightness(.92)}
+#menu .lvl{min-height:52px}
+.asked{margin-bottom:16px;overflow-wrap:anywhere}dialog .dfoot .btn.ghost{color:var(--mut)}
+.lvltxt{white-space:nowrap}
 
 /* Areas */
 .arow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0}
@@ -143,3 +149,33 @@ a.stat:hover{border-color:var(--acc)}
 .pair .num{display:grid;line-height:1.3;font-size:13px}.pair .num b{font-weight:600}
 @media(max-width:1000px){.grid2.even{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.stats.three{grid-template-columns:minmax(0,1fr);gap:8px}.pair{grid-template-columns:minmax(0,110px) minmax(60px,1fr) 62px}}
+
+/* Log time on a phone: large type, and the first panel fills the screen, so that today's plan starts below it */
+@media(max-width:760px){
+  .onlog{display:none!important}
+  main:has(.logpage){padding-top:10px}
+  main:has(.logpage)>.head{display:none}
+  .logpage{font-size:17px}
+  .logpage .sm{font-size:15px}
+  .logpage h2{font-size:22px}.logpage h3{font-size:19px}
+  .logpage>div>.panel:first-child{min-height:calc(100dvh - var(--top-h) - 84px - env(safe-area-inset-bottom));display:flex;flex-direction:column;margin-bottom:14px}
+  .logpage .starter form{flex:1;display:flex;flex-direction:column}
+  .logpage .lgsel{flex:1;align-content:space-evenly}
+  .logpage .field{margin-bottom:10px}.logpage .field>span{font-size:17px;margin-bottom:4px}
+  .logpage .lgsel select{min-height:58px;font-size:20px!important;font-weight:550;padding:6px 12px}
+  .logpage .lgstart{gap:12px}.logpage .lgstart input{flex:none;min-height:58px;font-size:19px!important}
+  .logpage .startbtn{min-height:72px;font-size:23px}.logpage .startbtn svg{width:24px;height:24px}
+  .logpage .recent{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 14px!important;padding:0 16px;scrollbar-width:none}
+  .logpage .recent>.sm{display:none}
+  .logpage .areachip{display:block;flex:none;max-width:70vw;min-height:48px;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logpage .areachip .dot{margin-right:6px}
+  .logpage .item .btn{min-height:48px;font-size:17px}
+  .running .runwhat{font-size:24px;line-height:1.25}
+  .running .bigclock{font-size:72px;letter-spacing:-.02em}
+  .running .addline{gap:12px}.running .addline input.grow,.running .addline select.grow{flex:1 1 100%;min-height:54px;font-size:19px!important}
+  .running .t24{width:84px;min-height:48px;font-size:19px!important}.running .addline label{flex:1}
+  .stopask{margin-top:auto;padding-top:18px}
+  .stopask h3{font-size:22px}
+  .stopask .lvl{min-height:110px;font-size:40px}
+  dialog .lvl{min-height:72px;font-size:30px}
+  #tabbar>*{font-size:13px}#tabbar svg{width:25px;height:25px}
+}

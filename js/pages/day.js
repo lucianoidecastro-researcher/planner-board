@@ -1,7 +1,7 @@
 // The three views of one day share this file: the head with the date and tabs, the calendar blocks, and the pages Day log and Plan vs log.
 import{html,today,addDays,niceDay,tstr,hm,sum}from'../util.js';
 import{timer}from'../store.js';
-import{planFor,entries,minutes,len,whereTitle,whereColor,actType,hue}from'../model.js';
+import{planFor,entries,minutes,len,whereTitle,whereColor,levelOf}from'../model.js';
 import{ACT,CHG,icon}from'../ui.js';
 import{calendar,toMin}from'../calendar.js';
 import{entryList}from'./time.js';
@@ -18,7 +18,7 @@ export const planBlocks=(items,drag)=>items.filter(p=>p.start).map(p=>{const a=t
 /** What was logged on a day, with the end of an entry that began the day before, and the timer running on this device. */
 export function logBlocks(d){
   const es=entries(addDays(d,-1),d).filter(e=>e.start.slice(0,10)===d||e.end>d+'T00:00'),t=timer(),now=new Date();
-  const out=es.map(e=>{const a=actType(e.activity_id);return{id:e.id,a:e.start.slice(0,10)<d?0:toMin(e.start.slice(11)),b:e.end.slice(0,10)>d?1440:toMin(e.end.slice(11)),title:e.description||whereTitle(e)||'Untitled',sub:e.description&&whereTitle(e),color:a?hue(a.color):whereColor(e),act:'entryEdit',tip:e.start.slice(11)+' to '+e.end.slice(11)+', '+hm(len(e))+'\n'+(whereTitle(e)||'No project')+(a?'\n'+a.title:'')}});
+  const out=es.map(e=>{const l=levelOf(e);return{id:e.id,a:e.start.slice(0,10)<d?0:toMin(e.start.slice(11)),b:e.end.slice(0,10)>d?1440:toMin(e.end.slice(11)),title:e.description||whereTitle(e)||'Untitled',sub:e.description&&whereTitle(e),color:whereColor(e),act:'entryEdit',tip:e.start.slice(11)+' to '+e.end.slice(11)+', '+hm(len(e))+'\n'+(whereTitle(e)||'No project')+(l?'\nNível '+l[1]:'')}});
   if(t&&d===today()){const s=new Date(t.start),m=s.toDateString()===now.toDateString()?toMin(tstr(s)):0,w=whereTitle(t);
     out.push({id:'',a:m,b:Math.max(m+1,toMin(tstr(now))),title:(t.desc||w||'Timer')+' (running)',sub:t.desc&&w,color:whereColor(t),act:'goLog',tip:'Started '+tstr(s)+', still running'})}
   return out}

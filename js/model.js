@@ -13,9 +13,10 @@ export const FIELDS={
 const PRIO=[['High','High','#b3261e'],['Medium','Medium','#4a5bd0'],['Low','Low','#2b7a94'],['','None','']];
 FIELDS['projects.priority']=PRIO;FIELDS['tasks.priority']=PRIO;
 /** Kinds are the fixed top level: kind > area > sub-area > project. A sub-area is an area with a parent_id. */
-export const KINDS=[['spiritual','Spiritual','#6a4ce2'],['physical','Personal','#127a57'],['social','Interpersonal','#b03a78'],['thinker','Researcher/Thinker','#1f6bc4'],['public','Public','#b45a00']];
+// On screen a kind is called Vida. The stored words (first in each row) stay as they were, so no record had to change.
+export const KINDS=[['spiritual','Interna','#6a4ce2'],['physical','Física','#127a57'],['social','Social','#b03a78'],['thinker','Profissional','#1f6bc4'],['public','Pública','#b45a00']];
 export const NOKIND=['','Not sorted yet','#6d7485'];
-// An earlier version had 'work' and 'home'. Work now counts as Researcher/Thinker; home has no equivalent, so it shows as not sorted.
+// An earlier version had 'work' and 'home'. Work now counts as Profissional; home has no equivalent, so it shows as not sorted.
 export const kindInfo=k=>KINDS.find(o=>o[0]===(k==='work'?'thinker':k))||NOKIND;
 /** What sort of project it is, stored in projects.kind. Only papers and books are submitted anywhere. */
 export const TYPES=[['research','Research'],['book','Book or chapter'],['other','Other']];
@@ -58,7 +59,10 @@ export const whereKey=r=>r.project_id?'p:'+r.project_id:r.area_id?'a:'+r.area_id
 export const unWhere=v=>({project_id:v&&v[0]==='p'?v.slice(2):'',area_id:v&&v[0]==='a'?v.slice(2):''});
 export const projColor=id=>{const a=areaOf(get('projects',id));return a?a.color:'#6d7485'};
 export const projTitle=id=>{const p=get('projects',id);return p?p.title:''};
-export const actType=id=>get('activity_types',id);
+/** Nível de consciência: how a logged activity was lived, from 5 (most) to 1 (least), chosen when it stops. Stored in time.attention as a number. Colours go from blue through purple to red: never tell things apart by green against red. */
+export const LEVELS=[[5,'5','#153685'],[4,'4','#5f70cf'],[3,'3','#7d3a9c'],[2,'2','#a62c6c'],[1,'1','#bf1f2b']];
+export const NOLEVEL='Sem classificação';
+export const levelOf=e=>LEVELS.find(l=>l[0]===e.attention);
 export const peopleOf=pid=>rows('project_people').filter(x=>x.project_id===pid).map(x=>({link:x.id,...get('people',x.person_id)})).filter(x=>x.name);
 export const tasksOf=pid=>rows('tasks').filter(t=>t.project_id===pid);
 export const len=e=>mins(e.start,e.end);

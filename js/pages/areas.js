@@ -14,7 +14,7 @@ export function areasPage(id){
   const all=areas(),cur=all.find(a=>a.id===id&&!a.parent);if(cur)return one(cur,all);
   const sec=k=>{const as=all.filter(a=>!a.parent&&a.kind===k[0]);return(k[0]||as.length>0)&&html`<section class="panel"><div class="phead"><h2><span class="dot" style="--c:${k[2]}"></span> ${k[1]}</h2><span class="mut">${k[0]?plural(as.length,'area'):'Choose where each of these belongs'}</span></div>${as.map(a=>html`${row(a,all)}${all.filter(x=>x.parent===a.id).map(x=>row(x,all))}`)}
     ${k[0]&&html`<form class="addline" data-submit="arAdd" data-v="${k[0]}"><input class="grow" id="ar-${k[0]}" name="title" placeholder="New area in ${k[1]}" autocomplete="off" aria-label="New area in ${k[1]}"><button class="btn">Add</button></form>`}</section>`};
-  return html`<div class="head"><h1>Areas</h1><span class="sub">Kinds are fixed. Areas and sub-areas are yours to change.</span></div>${[NOKIND,...KINDS].map(sec)}`}
+  return html`<div class="head"><h1>Areas</h1><span class="sub">The five Vidas are fixed. Areas and sub-areas are yours to change.</span></div>${[NOKIND,...KINDS].map(sec)}`}
 function one(a,all){
   const subs=all.filter(x=>x.parent===a.id),ids=[a.id,...subs.map(x=>x.id)],every=rows('projects').filter(p=>ids.includes(p.area_id)),ps=every.filter(p=>p.title.toLowerCase().includes(q.toLowerCase())&&(!loose||p.area_id===a.id)).sort(byText(p=>p.title));
   const shown=new Set(ps.map(p=>p.id));[...picked].forEach(x=>{if(!shown.has(x))picked.delete(x)});

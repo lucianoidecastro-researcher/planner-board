@@ -12,9 +12,7 @@ const LISTS={
     links:id=>rows('project_people').filter(x=>x.person_id===id).map(x=>['project_people',x.id])},
   outlets:{label:'Journals & publishers',name:'title',add:'Add journal or publisher',cols:[['type','Type',130,['Journal','Publisher','Conference','Other']],['notes','Notes',220]],
     info:[['Sent there',300,o=>chips(rows('submissions').filter(s=>s.outlet_id===o.id&&get('projects',s.project_id)).map(s=>{const v=option('submissions.status',s.status);return chip(s.project_id,'/submissions',v[2],projTitle(s.project_id)+': '+v[1].toLowerCase())}))]]},
-  hosts:{label:'Universities & conferences',name:'title',add:'Add university or conference',cols:[['type','Type',130,['University','Conference','Institute','Other']],['place','Place',150],['date','Talk date',150,'date'],['notes','Notes',240]],info:[]},
-  activity_types:{label:'Activity types',name:'title',add:'Add activity type',color:true,cols:[],info:[['Time entries',130,a=>rows('time').filter(e=>e.activity_id===a.id).length||dash]],
-    note:'How you were working, for example writing, reading or in a meeting. Optional: set it when you edit a time entry, and see totals in Time history.'}};
+  hosts:{label:'Universities & conferences',name:'title',add:'Add university or conference',cols:[['type','Type',130,['University','Conference','Institute','Other']],['place','Place',150],['date','Talk date',150,'date'],['notes','Notes',240]],info:[]}};
 const shared=id=>rows('project_people').filter(x=>x.person_id===id&&get('projects',x.project_id)).map(x=>x.project_id);
 /** [key, name] of each list, for the menu. */
 export const LISTPAGES=Object.entries(LISTS).map(([k,l])=>[k,l.label]);

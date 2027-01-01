@@ -49,8 +49,8 @@ ACT.menuFold=el=>{const v=el.dataset.v;setUi({menu:{...ui.menu,[v]:!ui.menu[v]}}
 function drawTop(){
   const t=timer();
   $('#top').innerHTML=html`<button class="btn pri" data-act="newMenu" aria-haspopup="menu">${icon('plus')}New</button><span class="sp"></span><a id="sync" href="#settings" hidden></a>
-   ${t?html`<div class="timer live"><a class="what" href="#log" aria-label="Open the running timer">${t.desc||whereTitle(t)||'Timer running'}</a><span class="clock" data-clock></span><button class="btn" style="border-radius:99px" data-act="timerStop">${icon('stop')}Stop</button></div>`
-      :html`<a class="btn" href="#log">${icon('play')}Log time</a>`}`;
+   ${t?html`<div class="timer live ${route()[0]==='log'?'onlog':''}"><a class="what" href="#log" aria-label="Open the running timer">${t.desc||whereTitle(t)||'Timer running'}</a><span class="clock" data-clock></span><button class="btn" style="border-radius:99px" data-act="stopMenu" aria-haspopup="menu">${icon('stop')}Stop</button></div>`
+      :html`<a class="btn ${route()[0]==='log'?'onlog':''}" href="#log">${icon('play')}Log time</a>`}`;
   drawSync();tick();
 }
 /** Small state at the top; a click opens Settings. */

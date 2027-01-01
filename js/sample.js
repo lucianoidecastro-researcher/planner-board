@@ -32,6 +32,6 @@ export function sample(){
     [[1,3,'Sample cleaning',9,150],[9,1,'Chapter outline',13.5,90],['',10,'Weekly planning',16,30]]];
   const time=[];const two=n=>String(n).padStart(2,'0'),at=m=>two(Math.floor(m/60))+':'+two(m%60);
   for(let n=0,k=0;n<24;n++){const day=d(-n);if(n&&[0,6].includes(new Date(day+'T00:00').getDay()))continue;
-    D[k++%5].forEach((e,i)=>{const s=Math.round(e[3]*60),t=e[4]+(n*7+i*5)%25;time.push({id:'sm'+n+'_'+i,u:0,start:day+'T'+at(s),end:day+'T'+at(s+t),project_id:e[0]?'sj'+e[0]:'',task_id:'',activity_id:'t'+two(e[1]),description:e[2]})})}
+    D[k++%5].forEach((e,i)=>{const s=Math.round(e[3]*60),t=e[4]+(n*7+i*5)%25;time.push({id:'sm'+n+'_'+i,u:0,start:day+'T'+at(s),end:day+'T'+at(s+t),project_id:e[0]?'sj'+e[0]:'',task_id:'',activity_id:'t'+two(e[1]),attention:[4,3,5,2,'',1][(n+i)%6],description:e[2]})})}
   return{areas,activity_types,projects,people,project_people,outlets,hosts,submissions,tasks,plan_items,time};
 }

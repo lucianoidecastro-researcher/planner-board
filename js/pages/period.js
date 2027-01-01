@@ -2,7 +2,7 @@
 import{html,today,addDays,addMonths,weekStart,niceDay,shortDay,monthName,hm,plural}from'../util.js';
 import{entries,minutes}from'../model.js';
 import{icon}from'../ui.js';
-import{totals}from'./time.js';
+import{totals,levelRank}from'./time.js';
 
 /* first: start of the period holding a date; step: n periods later; back: how many periods before it make the average */
 const UNITS={
@@ -21,7 +21,7 @@ function page(unit,arg){
   // Periods with nothing logged are left out: they are more often days without a log than days without activity.
   const before=Array.from({length:U.back},(_,i)=>within(U.step(at,-1-i))).filter(x=>x.length),n=before.length,past=before.flat();
   const table=by=>{const x=new Map(totals(es,by)),y=new Map(totals(past,by));
-    return[...new Set([...x.keys(),...y.keys()])].map(k=>[k,x.get(k)||0,n?(y.get(k)||0)/n:0]).sort((a,b)=>b[1]+b[2]-a[1]-a[2])};
+    return[...new Set([...x.keys(),...y.keys()])].map(k=>[k,x.get(k)||0,n?(y.get(k)||0)/n:0]).sort((a,b)=>by==='attention'?levelRank(a[0])-levelRank(b[0]):b[1]+b[2]-a[1]-a[2])};
   const name=at===now?U.now+' so far':at===last?U.last:U.name(at),mean='Average '+unit,tot=minutes(es),avg=n?minutes(past)/n:0,diff=Math.round(tot-avg);
   const go=k=>'#'+U.page+'/'+U.step(at,k),any=es.length||n;
   const chart=(h,by)=>html`<section class="panel"><h2>${h}</h2>${any?pairs(table(by),name,mean):html`<p class="empty">No time logged.</p>`}</section>`;
@@ -29,5 +29,5 @@ function page(unit,arg){
   <div class="stats three"><div class="stat">${name}<b>${hm(tot)}</b><span class="sm mut">logged</span></div>
    <div class="stat">${mean}<b>${n?hm(avg):'–'}</b><span class="sm mut">${n?'from '+plural(n,unit)+' with time logged, of the '+U.back+' before':'nothing logged in the '+U.back+' '+unit+'s before'}</span></div>
    <div class="stat">Difference<b>${n?hm(Math.abs(diff)):'–'}</b><span class="sm mut">${n>0&&(diff===0?'same as average':diff>0?'more than average':'less than average')}</span></div></div>
-  <div class="grid2 even">${chart('Time by kind','kind')}${chart('Time by activity','activity')}</div>`}
+  <div class="grid2 even">${chart('Time by Vida','kind')}${chart('Nível de consciência','attention')}</div>`}
 export const dayBoard=a=>page('day',a),weekBoard=a=>page('week',a),monthBoard=a=>page('month',a);

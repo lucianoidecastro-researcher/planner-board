@@ -1,7 +1,7 @@
 // Shared interface pieces: icons, coloured cells, menus, dialogs, and the task table used on several pages.
 import{html,raw,$,today,shortDay,hm,sum,plural,byText,uid,dstr,tstr,time24}from'./util.js';
 import{rows,get,put,patch,remove,setTimer,timer,ui,setUi}from'./store.js';
-import{FIELDS,option,HUES,KINDS,NOKIND,areas,areaOf,projColor,projTitle,isOpen,LIVE,planFor,whereKey,whereTitle}from'./model.js';
+import{FIELDS,option,HUES,KINDS,NOKIND,areas,areaOf,projColor,projTitle,isOpen,LIVE,LEVELS,planFor,whereKey,whereTitle}from'./model.js';
 
 /* ---- registries: pages add their handlers here; app.js calls them ----
    data-act = click, data-chg = change, data-inp = typing, data-submit = form, data-drop = drop target */
@@ -48,7 +48,6 @@ export const areaOpts=(val,blank,kinds)=>html`<option value="">${blank}</option>
 /** Projects and areas together, for plans and time. Finished projects come last. */
 export function whereOpts(r){const val=whereKey(r),ps=rows('projects').sort(byText(p=>p.title)),old=p=>['Published','Archived'].includes(p.status),m=p=>['p:'+p.id,p.title],as=areas();
   return html`<option value="">No project</option>${byKind((k,list)=>list.map(a=>html`<optgroup label="${a.parent?as.find(x=>x.id===a.parent).title+' › '+a.title:a.title}">${opts([['a:'+a.id,a.title+' (no project)'],...ps.filter(p=>p.area_id===a.id&&!old(p)).map(m)],val)}</optgroup>`))}<optgroup label="No area">${opts(ps.filter(p=>!old(p)&&!areaOf(p)).map(m),val)}</optgroup><optgroup label="Completed and archived">${opts(ps.filter(old).map(m),val)}</optgroup>`}
-export const actOpts=val=>opts(rows('activity_types').map(a=>[a.id,a.title]),val,'No activity type');
 export const seg=(act,list,val,label)=>html`<div class="seg" role="group" aria-label="${label}">${list.map(o=>html`<button data-act="${act}" data-v="${o[0]}" class="${o[0]===val?'on':''}" aria-pressed="${o[0]===val?'true':'false'}">${o[1]}</button>`)}</div>`;
 const initials=n=>n.split(/\s+/).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase();
 export const avatars=(ps,max=4)=>{const all=rows('people').map(p=>p.id);
@@ -64,10 +63,10 @@ ACT.shut=el=>{setUi({shut:{...ui.shut,[el.dataset.id]:!ui.shut[el.dataset.id]}})
 /* ---- popup menu ---- */
 export const keyOf=el=>el&&(el.id?'#'+CSS.escape(el.id):['act','t','id','f','v','submit'].filter(k=>el.dataset&&el.dataset[k]!=null).map(k=>'[data-'+k+'="'+CSS.escape(el.dataset[k])+'"]').join(''));
 let menuFrom='';
-export function openMenu(anchor,content){
+export function openMenu(anchor,content,min=180){
   const m=$('#menu'),b=anchor.getBoundingClientRect();menuFrom=keyOf(anchor);
   m.innerHTML=content;m.hidden=false;
-  const w=Math.max(180,Math.min(b.width,260));m.style.width=w+'px';
+  const w=Math.max(min,Math.min(b.width,260));m.style.width=w+'px';
   const h=m.offsetHeight,x=Math.min(Math.max(8,b.left+b.width/2-w/2),innerWidth-w-8);
   m.style.left=x+'px';m.style.top=(b.bottom+h+8>innerHeight?Math.max(8,b.top-h-4):b.bottom+4)+'px';
   ($('[aria-checked=true]',m)||$('button,a',m)).focus();
@@ -138,12 +137,16 @@ SUBMIT.taskSave=(f,d)=>{const old=get('tasks',f.dataset.id);const r=put('tasks',
 
 /* ---- timer ---- */
 /** Stops the clock and logs the entry. Returns [message, undo]. */
-function finish(){const t=timer(),a=new Date(t.start),b=new Date(),m=Math.round((b-a)/6e4),f=d=>dstr(d)+'T'+tstr(d);setTimer(null);
+function finish(level){const t=timer(),a=new Date(t.start),b=new Date(),m=Math.round((b-a)/6e4),f=d=>dstr(d)+'T'+tstr(d);setTimer(null);
   if(m<1)return['Under one minute, so nothing was logged',()=>setTimer(t)];
-  const e=put('time',{id:uid(),start:f(a),end:f(b),project_id:t.project_id||'',area_id:t.area_id||'',task_id:t.task_id||'',activity_id:t.activity_id||'',description:t.desc||''});
-  return['Logged '+hm(m)+(whereTitle(t)?' on '+whereTitle(t):''),()=>{remove(['time',e.id]);setTimer(t)}]}
-export function stopTimer(){if(!timer())return;toast(...finish());refresh()}
-/** Starts the clock. If it was already running, that activity is logged first. */
-export function startTimer(t){const was=timer()&&finish();setTimer({start:Date.now(),project_id:'',area_id:'',task_id:'',activity_id:'',desc:'',...t});
-  was?toast(was[0]+'. New timer started.',was[1]):toast('Timer started');refresh()}
-ACT.timerStop=stopTimer;
+  const e=put('time',{id:uid(),start:f(a),end:f(b),project_id:t.project_id||'',area_id:t.area_id||'',task_id:t.task_id||'',attention:level||'',description:t.desc||''});
+  return['Logged '+hm(m)+(whereTitle(t)?' on '+whereTitle(t):''),()=>{remove(['time',e.id]);setTimer(t)},e.id]}
+/** The buttons that stop: each also records the nível de consciência. act: what a button does; id: an entry already logged. */
+export const levelButtons=(act,id='')=>html`<div class="levels" role="group" aria-label="Nível de consciência">${LEVELS.map(l=>html`<button type="button" class="btn lvl" style="--c:${l[2]}" data-act="${act}" data-id="${id}" data-v="${l[0]}" aria-label="Nível ${l[1]}">${l[1]}</button>`)}</div>`;
+ACT.timerStop=el=>{closeMenu();if(!timer())return;const[msg,undo]=finish(+el.dataset.v);toast(msg+', nível '+el.dataset.v,undo);refresh()};
+ACT.stopMenu=el=>openMenu(el,html`<div class="mh">Nível de consciência</div>${levelButtons('timerStop')}`,300);
+ACT.levelSet=el=>{if(get('time',el.dataset.id))patch('time',el.dataset.id,{attention:+el.dataset.v});closeDialog();refresh()};
+/** Starts the clock. If it was already running, that activity is logged first, and a question asks how it was lived. */
+export function startTimer(t){const was=timer()&&finish();setTimer({start:Date.now(),project_id:'',area_id:'',task_id:'',desc:'',...t});
+  was?toast(was[0]+'. New timer started.',was[1]):toast('Timer started');refresh();
+  const e=was&&was[2]&&get('time',was[2]);if(e)openDialog(html`<h2>Nível de consciência</h2><p class="asked">Atividade anterior: ${e.description||whereTitle(e)||'Sem descrição'}</p>${levelButtons('levelSet',e.id)}<div class="dfoot"><span class="sp"></span><button type="button" class="btn ghost" data-act="closeDialog">Pular</button></div>`)}

@@ -95,6 +95,8 @@ def _check(t, r, ids):
     for f, table in REFS.items():
         if r.get(f) and r[f] not in ids[table]:
             raise ValueError(f'{t} {r["id"]}: {f} {r[f]!r} does not exist')
+    if t == 'time' and r.get('attention') not in (None, '', 1, 2, 3, 4, 5):
+        raise ValueError(f'{t} {r["id"]}: attention {r["attention"]!r} is not valid')
     rules = {'time': {'start': STAMP, 'end': STAMP}, 'plan_items': {'date': DAY, 'start': CLOCK, 'end': CLOCK},
              'tasks': {'due': DAY}, 'projects': {'start': DAY, 'due': DAY}, 'submissions': {'submitted': DAY}}
     for f, rule in rules.get(t, {}).items():
