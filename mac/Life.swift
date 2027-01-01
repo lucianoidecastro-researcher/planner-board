@@ -54,16 +54,29 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
     web.configuration.websiteDataStore.httpCookieStore.setCookie(c) { self.web.load(URLRequest(url: home)) }
   }
 
-  /* ---- the window: only Life opens here; other links go to the default browser ---- */
+  /* ---- the window: only Life opens here. Other links go to the Chrome profile whose folder is named in chrome-profile, in the data folder; without it, to the default browser ---- */
+  func openOutside(_ u: URL) {
+    guard u.scheme == "https" else { return }
+    let text = (try? String(contentsOfFile: folder + "/chrome-profile", encoding: .utf8)) ?? ""
+    let profile = (text.components(separatedBy: .newlines).first ?? "").trimmingCharacters(in: .whitespaces)
+    guard !profile.isEmpty, let chrome = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.google.Chrome") else { NSWorkspace.shared.open(u); return }
+    let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+    p.arguments = ["-na", chrome.path, "--args", "--profile-directory=" + profile, u.absoluteString]
+    #if TEST
+    print("OPEN", p.arguments!)
+    #else
+    do { try p.run() } catch { NSWorkspace.shared.open(u) }
+    #endif
+  }
   func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler done: @escaping (WKNavigationActionPolicy) -> Void) {
     guard let u = a.request.url else { return done(.cancel) }
     if a.shouldPerformDownload || u.scheme == "blob" { return done(.download) }
     if u.host == home.host && u.port == home.port || u.scheme == "about" { return done(.allow) }
-    if u.scheme == "https" { NSWorkspace.shared.open(u) }
+    openOutside(u)
     done(.cancel)
   }
   func webView(_ w: WKWebView, createWebViewWith c: WKWebViewConfiguration, for a: WKNavigationAction, windowFeatures f: WKWindowFeatures) -> WKWebView? {
-    if let u = a.request.url, u.scheme == "https" { NSWorkspace.shared.open(u) }
+    if let u = a.request.url { openOutside(u) }
     return nil
   }
   func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.load(URLRequest(url: home)) }

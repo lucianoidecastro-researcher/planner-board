@@ -114,6 +114,13 @@ def _check_also(t, r, ids):
         raise ValueError(f'{t} {r["id"]}: also_ids {also!r} is not a list of existing areas')
 
 
+def _check_docs(t, r):
+    docs = r.get('docs', [])
+    if not isinstance(docs, list) or any(not isinstance(d, dict) or not re.fullmatch('[0-9a-f]{24}', str(d.get('id'))) for d in docs) \
+            or len({d['id'] for d in docs}) != len(docs):
+        raise ValueError(f'{t} {r["id"]}: docs is not a list of different documents with Overleaf codes')
+
+
 def apply(changes):
     """Applies all changes or, if any is wrong, none."""
     with locked():
@@ -136,6 +143,7 @@ def apply(changes):
             if not r.get('x'):
                 _check(t, r, ids)
                 _check_also(t, r, ids)
+                _check_docs(t, r)
         _backup('before-' + datetime.datetime.now().strftime('%Y-%m-%d-%H%M%S-%f'))
         _write(FILE, data)
     return [(t, r['id']) for t, r in touched]

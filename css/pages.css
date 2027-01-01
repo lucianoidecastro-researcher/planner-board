@@ -119,6 +119,12 @@ a.stat:hover{border-color:var(--acc)}
 @media(max-width:760px){.item.plan .times{order:3;width:100%;padding-left:28px}}
 .field>input.t24{width:100%;text-align:left;padding:5px 10px}
 
+/* A project's documents on Overleaf */
+.item.doc{align-items:flex-start;gap:14px}
+.doc .inline{display:block;padding:3px 8px;margin-left:-8px;min-height:30px}.doc .dname .inline{font-weight:600}
+.doc .dinfo{margin-top:2px}.doc .dbtn{display:flex;gap:8px;flex:none}
+@media(max-width:760px){.item.doc{flex-wrap:wrap;gap:6px}.item.doc .t{flex:1 1 100%}}
+
 /* Kanban, one board per kind or area */
 .lanes{overflow-x:auto;padding-bottom:12px}
 .lane{width:max-content;min-width:100%;margin-bottom:22px}
