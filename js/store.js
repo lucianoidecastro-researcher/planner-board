@@ -17,7 +17,7 @@ let saved=()=>{};
 export const onSave=f=>{saved=f};
 function save(quiet){
   try{localStorage.setItem(KEY,JSON.stringify(S))}
-  catch(e){alert('The browser could not save this change ('+e.name+'). Export a backup from Settings.')}
+  catch(e){alert('Não foi possível guardar esta mudança ('+e.name+'). Exporte uma cópia de segurança em Ajustes.')}
   if(!quiet)saved();
 }
 const good=(t,r)=>r&&typeof r.id==='string'&&(t!=='time'||(r.start&&r.end));
@@ -59,7 +59,7 @@ export const exportAll=()=>JSON.stringify(S.data,null,1);
 /** Adds records that are not here yet, and replaces those that are newer in the file. */
 export function importAll(text){
   const j=JSON.parse(text);
-  if(!TABLES.some(t=>Array.isArray(j&&j[t])))throw new Error('This is not a Life backup file.');
+  if(!TABLES.some(t=>Array.isArray(j&&j[t])))throw new Error('Este arquivo não é uma cópia de segurança do Life.');
   leaveSample();
   const n=mergeIn(j);save();return n;
 }

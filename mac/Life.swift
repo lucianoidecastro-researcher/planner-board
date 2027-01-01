@@ -17,7 +17,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
     start()
     #else
     let c = LAContext(); var e: NSError?
-    guard c.canEvaluatePolicy(.deviceOwnerAuthentication, error: &e) else { return fail("This Mac cannot ask for your password.", e?.localizedDescription ?? "") }
+    guard c.canEvaluatePolicy(.deviceOwnerAuthentication, error: &e) else { return fail("Este Mac não consegue pedir sua senha.", e?.localizedDescription ?? "") }
     c.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "open Life") { ok, _ in
       DispatchQueue.main.async { if ok { self.start() } else { NSApp.terminate(nil) } }
     }
@@ -35,8 +35,8 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
     p.arguments = ["-B", Bundle.main.resourcePath! + "/app_server.py"]
     p.environment = ["PATH": "/usr/bin:/bin", "HOME": NSHomeDirectory(), "LANG": "en_US.UTF-8", "PLANNER_PORT": port, "PLANNER_FOLDER": folder, "PLANNER_KEY": key]
     p.standardInput = pipe; p.standardOutput = out; server = p
-    p.terminationHandler = { _ in DispatchQueue.main.async { if !self.leaving { self.fail("Life's server stopped.", "Your data is safe. Open the app again. If this repeats, port \(port) may be in use.") } } }
-    do { try p.run() } catch { return fail("Life could not start.", error.localizedDescription) }
+    p.terminationHandler = { _ in DispatchQueue.main.async { if !self.leaving { self.fail("O servidor do Life parou.", "Seus dados estão seguros. Abra o app de novo. Se isso se repetir, a porta \(port) pode estar em uso.") } } }
+    do { try p.run() } catch { return fail("O Life não conseguiu abrir.", error.localizedDescription) }
     DispatchQueue.global().async {
       let ready = String(decoding: out.fileHandleForReading.availableData, as: UTF8.self).contains("READY")
       DispatchQueue.main.async { if ready { self.show(key) } }
@@ -107,10 +107,10 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
       for x in items { if let x = x { m.addItem(withTitle: x.0, action: x.1, keyEquivalent: x.2) } else { m.addItem(.separator()) } }
       return m
     }
-    _ = menu(name, [("About " + name, #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""), nil, ("Hide " + name, #selector(NSApplication.hide(_:)), "h"), nil, ("Quit " + name, #selector(NSApplication.terminate(_:)), "q")])
-    _ = menu("Edit", [("Undo", Selector(("undo:")), "z"), ("Redo", Selector(("redo:")), "Z"), nil, ("Cut", #selector(NSText.cut(_:)), "x"), ("Copy", #selector(NSText.copy(_:)), "c"), ("Paste", #selector(NSText.paste(_:)), "v"), ("Select All", #selector(NSText.selectAll(_:)), "a")])
-    _ = menu("View", [("Reload", #selector(reload), "r"), nil, ("Actual Size", #selector(actual), "0"), ("Zoom In", #selector(bigger), "="), ("Zoom Out", #selector(smaller), "-")])
-    NSApp.windowsMenu = menu("Window", [("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m"), ("Zoom", #selector(NSWindow.performZoom(_:)), ""), ("Close", #selector(NSWindow.performClose(_:)), "w")])
+    _ = menu(name, [("Sobre o " + name, #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""), nil, ("Ocultar o " + name, #selector(NSApplication.hide(_:)), "h"), nil, ("Encerrar o " + name, #selector(NSApplication.terminate(_:)), "q")])
+    _ = menu("Editar", [("Desfazer", Selector(("undo:")), "z"), ("Refazer", Selector(("redo:")), "Z"), nil, ("Recortar", #selector(NSText.cut(_:)), "x"), ("Copiar", #selector(NSText.copy(_:)), "c"), ("Colar", #selector(NSText.paste(_:)), "v"), ("Selecionar Tudo", #selector(NSText.selectAll(_:)), "a")])
+    _ = menu("Visualizar", [("Recarregar", #selector(reload), "r"), nil, ("Tamanho Real", #selector(actual), "0"), ("Ampliar", #selector(bigger), "="), ("Reduzir", #selector(smaller), "-")])
+    NSApp.windowsMenu = menu("Janela", [("Minimizar", #selector(NSWindow.performMiniaturize(_:)), "m"), ("Zoom", #selector(NSWindow.performZoom(_:)), ""), ("Fechar", #selector(NSWindow.performClose(_:)), "w")])
     NSApp.mainMenu = bar
   }
 

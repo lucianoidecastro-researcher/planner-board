@@ -22,13 +22,14 @@ export const addMonths=(s,n)=>{const x=D(s.slice(0,8)+'01');x.setMonth(x.getMont
 export const weekStart=s=>{const x=D(s);x.setDate(x.getDate()-(x.getDay()+6)%7);return dstr(x)};
 export const dayDiff=(a,b)=>Math.round((D(b)-D(a))/864e5);
 export const mins=(a,b)=>Math.max(0,Math.round((Date.parse(b)-Date.parse(a))/6e4));
-const loc=(s,o)=>D(s).toLocaleDateString('en-US',o);
-export const niceDay=s=>loc(s,{weekday:'long',month:'long',day:'numeric'});
-export const shortDay=s=>loc(s,{month:'short',day:'numeric',...(s.slice(0,4)!==today().slice(0,4)&&{year:'numeric'})});
-export const wday=s=>loc(s,{weekday:'short'});
-export const monthName=s=>loc(s,{month:'short',year:'numeric'});
+const loc=(s,o)=>D(s).toLocaleDateString('pt-BR',o),cap=s=>s[0].toUpperCase()+s.slice(1),brief=s=>s.replace(/ de /g,' ').replace(/\./g,'');
+export const niceDay=s=>cap(loc(s,{weekday:'long',month:'long',day:'numeric'}));
+export const shortDay=s=>brief(loc(s,{month:'short',day:'numeric',...(s.slice(0,4)!==today().slice(0,4)&&{year:'numeric'})}));
+export const wday=s=>cap(brief(loc(s,{weekday:'short'})));
+export const monthName=s=>cap(brief(loc(s,{month:'short',year:'numeric'})));
 export const hm=m=>m<60?Math.round(m)+'m':Math.floor(m/60)+'h'+(Math.round(m%60)?' '+pad(Math.round(m%60))+'m':'');
-export const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+/** 1 projeto, 2 projetos. many: the plural, when it is not the word with an s. */
+export const plural=(n,w,many=w+'s')=>n+' '+(n===1?w:many);
 export const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 export const byText=f=>(a,b)=>String(f(a)).localeCompare(String(f(b)));
 export const httpsUrl=u=>/^https:\/\//i.test(u||'')?u:'';

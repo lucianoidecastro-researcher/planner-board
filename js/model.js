@@ -6,36 +6,37 @@ import{today,addDays,weekStart,mins,sum}from'./util.js';
 // Projects keep the first planner's stored words, so its data still fits: 'Under review' is any work sent off
 // and awaiting a decision (a paper, a client proposal), 'Published' is anything finished.
 export const FIELDS={
-  'projects.status':[['Idea','Idea','#7a55e8'],['Backlog','Backlog','#5f6b85'],['Active','Active','#b45a00'],['Under review','Submitted','#1f6bc4'],['Resubmit','To revise','#c22f5a'],['Published','Completed','#127a57'],['On hold','On hold','#82651a'],['Unclassified','Unclassified','#6d7485'],['Archived','Archived','#4b5264']],
-  'tasks.status':[['open','To do','#5f6b85'],['doing','In progress','#b45a00'],['waiting','Waiting','#7a55e8'],['done','Done','#127a57']],
-  'submissions.status':[['Unknown','Unknown','#6d7485'],['Planned','Planned','#5f6b85'],['Submitted','Submitted','#7a55e8'],['Under review','Under review','#1f6bc4'],['Revise & resubmit','Revise & resubmit','#b45a00'],['Accepted','Accepted','#127a57'],['Rejected','Rejected','#c22f5a'],['Withdrawn','Withdrawn','#4b5264']],
+  'projects.status':[['Idea','Ideia','#7a55e8'],['Backlog','Na fila','#5f6b85'],['Active','Ativo','#b45a00'],['Under review','Enviado','#1f6bc4'],['Resubmit','A revisar','#c22f5a'],['Published','Concluído','#127a57'],['On hold','Em pausa','#82651a'],['Unclassified','Sem classificação','#6d7485'],['Archived','Arquivado','#4b5264']],
+  'tasks.status':[['open','A fazer','#5f6b85'],['doing','Em andamento','#b45a00'],['waiting','Esperando','#7a55e8'],['done','Feita','#127a57']],
+  'submissions.status':[['Unknown','Sem informação','#6d7485'],['Planned','Planejada','#5f6b85'],['Submitted','Enviada','#7a55e8'],['Under review','Em avaliação','#1f6bc4'],['Revise & resubmit','Revisar e reenviar','#b45a00'],['Accepted','Aceita','#127a57'],['Rejected','Rejeitada','#c22f5a'],['Withdrawn','Retirada','#4b5264']],
 };
-const PRIO=[['High','High','#b3261e'],['Medium','Medium','#4a5bd0'],['Low','Low','#2b7a94'],['','None','']];
+const PRIO=[['High','Alta','#b3261e'],['Medium','Média','#4a5bd0'],['Low','Baixa','#2b7a94'],['','Nenhuma','']];
 FIELDS['projects.priority']=PRIO;FIELDS['tasks.priority']=PRIO;
-/** Kinds are the fixed top level: kind > area > sub-area > project. A sub-area is an area with a parent_id. */
+/** Kinds are the fixed top level: kind > area > sub-area > project. A sub-area is an area with a parent_id; on screen it is called Tema. */
 // On screen a kind is called Vida. The stored words (first in each row) stay as they were, so no record had to change.
-export const KINDS=[['spiritual','Interna','#6a4ce2'],['physical','Física','#127a57'],['social','Social','#b03a78'],['thinker','Profissional','#1f6bc4'],['public','Pública','#b45a00']];
-export const NOKIND=['','Not sorted yet','#6d7485'];
+export const KINDS=[['spiritual','Elevada','#6a4ce2'],['physical','Física','#127a57'],['social','Interpessoal','#b03a78'],['thinker','Profissional','#1f6bc4'],['public','Pública','#b45a00']];
+export const NOKIND=['','Sem Vida definida','#6d7485'];
 // An earlier version had 'work' and 'home'. Work now counts as Profissional; home has no equivalent, so it shows as not sorted.
 export const kindInfo=k=>KINDS.find(o=>o[0]===(k==='work'?'thinker':k))||NOKIND;
 /** What sort of project it is, stored in projects.kind. Only papers and books are submitted anywhere. */
-export const TYPES=[['research','Research'],['book','Book or chapter'],['other','Other']];
+export const TYPES=[['research','Pesquisa'],['book','Livro ou capítulo'],['other','Outro']];
 export const typeOf=p=>{const k=p.kind||'research';return TYPES.some(t=>t[0]===k)?k:'other'};
 export const HUES=['#1f6bc4','#c2540a','#0b7d68','#b03a78','#6a4ce2','#8a6400','#c22f5a','#33691e','#4b5264','#00748f'];
 /** Unknown values (for example free-text priorities from the first planner) still show, in grey. */
-export const option=(key,v)=>FIELDS[key].find(o=>o[0]===(v||''))||[v,v||'None',v?'#6d7485':''];
+export const option=(key,v)=>FIELDS[key].find(o=>o[0]===(v||''))||[v,v||'Nenhuma',v?'#6d7485':''];
 export const hue=(c,i=0)=>/^#[0-9a-f]{6}$/i.test(c||'')?c:HUES[i%HUES.length];
 
 /** Every area and sub-area. parent is '' for an area; a sub-area takes its kind, and its colour unless it has one, from the area. */
+/** In the order of `o` (1, 2, 3...) where an area has one; the others follow in the order they were made. */
 export function areas(){const all=rows('areas'),at=new Map(all.map((a,i)=>[a.id,i]));
   return all.map((a,i)=>{const j=at.get(a.parent_id),up=j!=null&&j!==i&&!at.has(all[j].parent_id)?all[j]:null;
-    return{...a,parent:up?up.id:'',kind:kindInfo((up||a).kind)[0],color:up&&!a.color?hue(up.color,j):hue(a.color,i)}})}
+    return{...a,parent:up?up.id:'',kind:kindInfo((up||a).kind)[0],color:up&&!a.color?hue(up.color,j):hue(a.color,i)}}).sort((a,b)=>(a.o||99)-(b.o||99))}
 export const areaOf=p=>areas().find(a=>a.id===(p&&p.area_id));
 export const topOf=a=>a&&a.parent?areas().find(x=>x.id===a.parent):a;
-/** Each kind can have an area 'Other', for whatever has no better place yet. Its fixed id keeps devices from making two. */
+/** Each kind can have an area 'Outros', for whatever has no better place yet. Its fixed id keeps devices from making two. */
 export const otherId=k=>'other-'+k;
-const isOther=a=>a.title==='Other'&&a.id===otherId(a.kind);
-export const areaName=a=>!a?'':isOther(a)?kindInfo(a.kind)[1]+' › Other':a.parent?topOf(a).title+' › '+a.title:a.title;
+const isOther=a=>['Outros','Other'].includes(a.title)&&a.id===otherId(a.kind);
+export const areaName=a=>!a?'':isOther(a)?kindInfo(a.kind)[1]+' › Outros':a.parent?topOf(a).title+' › '+a.title:a.title;
 export const within=id=>[id,...areas().filter(a=>a.parent===id).map(a=>a.id)];
 /** Projects inside 'k-<kind>', an area (with its sub-areas) or a sub-area; everything when empty. */
 export function inScope(v){if(!v)return()=>true;
@@ -76,7 +77,7 @@ export const isOpen=t=>t.status!=='done';
 export const LIVE=['Active','Under review','Resubmit'];
 /** Earliest of the project's own due date and its open tasks' due dates. */
 export const nextDue=p=>[...(['Published','Archived'].includes(p.status)?[]:[p.due]),...tasksOf(p.id).filter(isOpen).map(t=>t.due)].filter(Boolean).sort()[0]||'';
-export const BUCKETS=[['late','Overdue','#c22f5a'],['today','Today','#127a57'],['week','This week','#1f6bc4'],['later','Later','#7a55e8'],['none','No date','#5f6b85']];
+export const BUCKETS=[['late','Atrasadas','#c22f5a'],['today','Hoje','#127a57'],['week','Esta semana','#1f6bc4'],['later','Mais tarde','#7a55e8'],['none','Sem data','#5f6b85']];
 export function bucket(t){const d=t.due,n=today();return!d?'none':d<n?'late':d===n?'today':d<=addDays(weekStart(n),6)?'week':'later'}
 /** Date given to a task that is added inside a bucket. */
 export const bucketDate=b=>({today:today(),week:addDays(weekStart(today()),6),later:addDays(weekStart(today()),11)})[b]||'';

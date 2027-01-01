@@ -128,7 +128,7 @@ a.stat:hover{border-color:var(--acc)}
 
 /* Log: choosing what to start */
 .lgsel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-.lgsel select{min-height:40px}.lgsel select:disabled{color:var(--mut);background:var(--bg)}
+.lgsel select{min-height:40px}.lgsel>:last-child:nth-child(odd){grid-column:1/-1}
 .lgstart{display:flex;gap:10px}.lgstart input{flex:1;min-width:0;min-height:48px}
 .startbtn,.startbtn:hover{min-height:48px;padding:8px 26px;font-size:16px;background:#127a57;border-color:#127a57;color:#fff}
 .startbtn:hover{filter:brightness(.92)}

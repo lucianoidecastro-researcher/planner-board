@@ -21,29 +21,29 @@ async function makeKey(pass,salt,it){const k=await crypto.subtle.importKey('raw'
   return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function seal(data,c){const iv=crypto.getRandomValues(new Uint8Array(12)),z=await pipe(new TextEncoder().encode(JSON.stringify(data)),new CompressionStream('gzip'));
   return JSON.stringify({v:1,it:c.it,salt:b64(c.salt),iv:b64(iv),data:b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:AAD},c.key,z)))})}
-async function unseal(box,key){let z;try{z=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(box.iv),additionalData:AAD},key,un64(box.data))}catch{throw new Error('The passphrase does not match the data on GitHub.')}
+async function unseal(box,key){let z;try{z=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(box.iv),additionalData:AAD},key,un64(box.data))}catch{throw new Error('A frase secreta não confere com os dados no GitHub.')}
   return JSON.parse(new TextDecoder().decode(await pipe(new Uint8Array(z),new DecompressionStream('gzip'))))}
 
 /* ---- GitHub ---- */
 async function gh(c,path,opt={}){let r;
   try{r=await fetch('https://api.github.com/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+path,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...opt.headers}})}
-  catch{const e=new Error('Offline. Your changes are kept here and will be sent later.');e.offline=true;throw e}
-  if(r.status===401)throw new Error('GitHub did not accept the token. It may have expired.');
-  if(r.status===403||r.status===429)throw new Error('GitHub refused. Check that the token allows Contents: Read and write.');
+  catch{const e=new Error('Sem internet. Suas mudanças ficam guardadas aqui e serão enviadas depois.');e.offline=true;throw e}
+  if(r.status===401)throw new Error('O GitHub não aceitou o token. Ele pode ter vencido.');
+  if(r.status===403||r.status===429)throw new Error('O GitHub recusou. Veja se o token permite "Contents: Read and write".');
   return r}
 /** The encrypted file on GitHub: {sha, box}, or null when there is none yet. */
-async function fetchBox(c,tag){const r=await gh(c,'/contents/'+PATH,tag?{headers:{'If-None-Match':tag}}:{});if(r.status===304)return{sha:seen};if(r.status===404)return null;if(!r.ok)throw new Error('GitHub answered with error '+r.status+'.');
+async function fetchBox(c,tag){const r=await gh(c,'/contents/'+PATH,tag?{headers:{'If-None-Match':tag}}:{});if(r.status===304)return{sha:seen};if(r.status===404)return null;if(!r.ok)throw new Error('O GitHub respondeu com o erro '+r.status+'.');
   const j=await r.json();let text;if(j.content)text=new TextDecoder().decode(un64(j.content));
-  else{const b=await gh(c,'/git/blobs/'+j.sha,{headers:{Accept:'application/vnd.github.raw+json'}});if(!b.ok)throw new Error('GitHub answered with error '+b.status+'.');text=await b.text()}  // over 1 MB
-  const box=JSON.parse(text);if(box.v!==1||!(box.it>=100000))throw new Error('The file on GitHub is not in a format this version knows.');return{sha:j.sha,box,tag:r.headers.get('ETag')}}
+  else{const b=await gh(c,'/git/blobs/'+j.sha,{headers:{Accept:'application/vnd.github.raw+json'}});if(!b.ok)throw new Error('O GitHub respondeu com o erro '+b.status+'.');text=await b.text()}  // over 1 MB
+  const box=JSON.parse(text);if(box.v!==1||!(box.it>=100000))throw new Error('O arquivo no GitHub está em um formato que esta versão não conhece.');return{sha:j.sha,box,tag:r.headers.get('ETag')}}
 /** Checks everything before saving the connection. create: no data on GitHub yet, so the passphrase is being chosen now. */
 export async function connect({owner,repo,token,pass,pass2}){
   const c={owner:owner.trim(),repo:repo.trim(),token:token.trim()},r=await gh(c,'');
-  if(r.status===404)throw new Error('Repository not found. Check both names, and that the token was given access to it.');
-  if(!r.ok)throw new Error('GitHub answered with error '+r.status+'.');
-  if(!(await r.json()).private)throw new Error('That repository is public. Use a private one for your data.');
+  if(r.status===404)throw new Error('Repositório não encontrado. Confira os dois nomes e se o token tem acesso a ele.');
+  if(!r.ok)throw new Error('O GitHub respondeu com o erro '+r.status+'.');
+  if(!(await r.json()).private)throw new Error('Esse repositório é público. Use um privado para seus dados.');
   const got=await fetchBox(c);
-  if(!got){if(pass.length<12)throw new Error('Choose a passphrase of at least 12 characters.');if(pass!==pass2)throw new Error('First connection: type the same passphrase in both boxes.')}
+  if(!got){if(pass.length<12)throw new Error('Escolha uma frase secreta com pelo menos 12 caracteres.');if(pass!==pass2)throw new Error('Primeira conexão: digite a mesma frase secreta nos dois campos.')}
   c.salt=got?un64(got.box.salt):crypto.getRandomValues(new Uint8Array(16));c.it=got?got.box.it:ROUNDS;c.key=await makeKey(pass,c.salt,c.it);
   if(got)await unseal(got.box,c.key);
   leaveSample();
@@ -62,7 +62,7 @@ export async function syncNow(){
       if(got&&!hasNewer(theirs)){seen=got.sha;break}
       const mine=structuredClone(snapshot()),r=await gh(c,'/contents/'+PATH,{method:'PUT',body:JSON.stringify({message:'planner sync',content:b64(new TextEncoder().encode(await seal(mine,c))),...(got&&{sha:got.sha})})});
       if(r.ok){etag='';seen=(await r.json()).content.sha;last=mine;break}
-      if(![409,422].includes(r.status)||n>=4)throw new Error('GitHub answered with error '+r.status+'.');   // another device was first: read again and merge
+      if(![409,422].includes(r.status)||n>=4)throw new Error('O GitHub respondeu com o erro '+r.status+'.');   // another device was first: read again and merge
       await new Promise(f=>setTimeout(f,400*(n+1)))}
     Object.assign(status,{github:'ok',at:new Date().toTimeString().slice(0,5),msg:''})}
   catch(e){seen='';Object.assign(status,{github:e.offline?'offline':'error',msg:e.message})}

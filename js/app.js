@@ -23,12 +23,12 @@ import{settings}from'./pages/settings.js';
 /* To add a page: write js/pages/<name>.js, import it above, add it to PAGES and to MENU. */
 const PAGES={today:todayPage,daylog,compare,log,pensei:penseiPage,areas:areasPage,week,tasks,wtasks:tasks,projects,kanban:(a,o)=>projects(a,o,true),project,timeline,dashboard,dday:dayBoard,dweek:weekBoard,dmonth:monthBoard,time,lists,settings};
 /* The menu, by time horizon: [address, name, icon if it differs from the address]. My tasks is in two of them. */
-const MENU=[['Day',[['dday','Dashboard','dashboard'],['log','Log time'],['pensei','Pensei'],['today','Plan day'],['daylog','Day log'],['compare','Plan vs log'],['tasks','My tasks'],['time','Time history']]],
-  ['Week',[['dweek','Dashboard','dashboard'],['week','Plan week'],['wtasks','My tasks','tasks']]],
-  ['Month',[['dmonth','Dashboard','dashboard']]],
-  ['Long-term',[['dashboard','Dashboard'],['projects','Projects'],['kanban','Kanban'],['timeline','Timeline'],['areas','Areas']]],
-  ['Lists',LISTPAGES.map(([k,l])=>['lists/'+k,l,k])]];
-const PHONE=[['log','Log'],['today','Day'],['week','Week'],['projects','Projects']];
+const MENU=[['Dia',[['dday','Painel do dia','dashboard'],['log','Registrar tempo'],['pensei','Pensei'],['today','Planejar o dia'],['daylog','Registro do dia'],['compare','Plano e registro'],['tasks','Minhas tarefas'],['time','Histórico']]],
+  ['Semana',[['dweek','Painel da semana','dashboard'],['week','Planejar a semana'],['wtasks','Minhas tarefas','tasks']]],
+  ['Mês',[['dmonth','Painel do mês','dashboard']]],
+  ['Longo prazo',[['dashboard','Painel geral'],['projects','Projetos'],['kanban','Kanban'],['timeline','Linha do tempo'],['areas','Áreas']]],
+  ['Listas',LISTPAGES.map(([k,l])=>['lists/'+k,l,k])]];
+const PHONE=[['log','Registrar'],['today','Dia'],['week','Semana'],['projects','Projetos']];
 const route=()=>{const[p,...a]=location.hash.slice(1).split('/').map(decodeURIComponent);return PAGES[p]?[p,...a]:[innerWidth<=760?'log':'today']};
 
 function drawSide(page,arg){
@@ -36,27 +36,27 @@ function drawSide(page,arg){
   const link=([k,l,i],n)=>html`<a class="navlink ${cur===k?'on':''}" href="#${k}" ${cur===k&&raw('aria-current="page"')}>${icon(i||k)}<span class="txt">${l}</span>${n}</a>`;
   const all=areas(),base=page==='kanban'?'kanban':'projects',on=v=>page===base&&arg===v;
   const areaLink=a=>html`<a class="navlink ${a.parent?'subnav':''} ${on(a.id)?'on':''}" href="#${base}/${a.id}"><span class="dot" style="--c:${a.color}"></span><span class="txt">${a.title}</span><span class="n">${rows('projects').filter(inView(a.id)).filter(p=>LIVE.includes(p.status)).length||''}</span></a>`;
-  const lateMark=late>0&&html`<span class="n late" data-tip="Overdue tasks">${late}</span>`;
+  const lateMark=late>0&&html`<span class="n late" data-tip="Tarefas atrasadas">${late}</span>`;
   // A closed heading takes the highlight, and the overdue count, of what it hides.
   const group=(t,here,body,mark)=>{const open=!!ui.menu[t];return html`<button class="navgroup ${here&&!open?'on':''}" data-act="menuFold" data-v="${t}" aria-expanded="${open?'true':'false'}">${icon('down','chev '+(open?'':'shut'))}<span class="txt">${t}</span>${!open&&mark}</button>${open&&html`<div class="navitems">${body}</div>`}`};
   $('#side').innerHTML=html`<div class="brand"><img src="icon.svg" alt="">Life</div>
-   ${MENU.map(([t,ls])=>group(t,ls.some(l=>l[0]===cur),ls.map(l=>link(l,l[1]==='My tasks'&&lateMark)),t==='Day'&&lateMark))}
-   ${all.length>0&&group('Projects by area',page===base&&!!arg,[...KINDS,NOKIND].map(k=>{const as=all.filter(a=>!a.parent&&a.kind===k[0]);return as.length>0&&html`<a class="navlabel ${on('k-'+k[0])?'on':''}" href="#${base}/k-${k[0]}">${k[1]}</a>${as.map(a=>html`${areaLink(a)}${(on(a.id)||all.some(x=>x.parent===a.id&&on(x.id)))&&all.filter(x=>x.parent===a.id).map(areaLink)}`)}`}))}
-   <div class="side-foot">${link(['settings','Settings'])}${isSample()&&html`<div class="sample">Showing sample data. <a href="#settings">Start empty</a></div>`}</div>`;
+   ${MENU.map(([t,ls])=>group(t,ls.some(l=>l[0]===cur),ls.map(l=>link(l,(l[2]||l[0])==='tasks'&&lateMark)),t==='Dia'&&lateMark))}
+   ${all.length>0&&group('Projetos por área',page===base&&!!arg,[...KINDS,NOKIND].map(k=>{const as=all.filter(a=>!a.parent&&a.kind===k[0]);return as.length>0&&html`<a class="navlabel ${on('k-'+k[0])?'on':''}" href="#${base}/k-${k[0]}">${k[1]}</a>${as.map(a=>html`${areaLink(a)}${(on(a.id)||all.some(x=>x.parent===a.id&&on(x.id)))&&all.filter(x=>x.parent===a.id).map(areaLink)}`)}`}))}
+   <div class="side-foot">${link(['settings','Ajustes'])}${isSample()&&html`<div class="sample">Dados de exemplo. <a href="#settings">Começar do zero</a></div>`}</div>`;
   const tab=['daylog','compare'].includes(cur)?'today':cur,inPhone=PHONE.some(p=>p[0]===tab);   // the views of a day share one button
-  $('#tabbar').innerHTML=html`${PHONE.map(([k,l])=>html`<a href="#${k}" class="${tab===k?'on':''}">${icon(k)}${l}</a>`)}<button data-act="moreMenu" class="${inPhone?'':'on'}">${icon('more')}More</button>`;
+  $('#tabbar').innerHTML=html`${PHONE.map(([k,l])=>html`<a href="#${k}" class="${tab===k?'on':''}">${icon(k)}${l}</a>`)}<button data-act="moreMenu" class="${inPhone?'':'on'}">${icon('more')}Mais</button>`;
 }
 ACT.menuFold=el=>{const v=el.dataset.v;setUi({menu:{...ui.menu,[v]:!ui.menu[v]}});drawSide(...route());$('#side [data-v="'+v+'"]').focus()};
 function drawTop(){
   const t=timer();
-  $('#top').innerHTML=html`<button class="btn pri" data-act="newMenu" aria-haspopup="menu" aria-label="New">${icon('plus')}<span class="lbl">New</span></button>${!['log','pensei'].includes(route()[0])&&html`<button class="btn" data-act="penseiMenu" aria-haspopup="menu">${icon('pensei')}Pensei</button>`}<span class="sp"></span><a id="sync" href="#settings" hidden></a>
-   ${t?html`<div class="timer live ${route()[0]==='log'?'onlog':''}"><a class="what" href="#log" aria-label="Open the running timer">${t.desc||whereTitle(t)||'Timer running'}</a><span class="clock" data-clock></span><button class="btn" style="border-radius:99px" data-act="stopMenu" aria-haspopup="menu">${icon('stop')}Stop</button></div>`
-      :html`<a class="btn ${route()[0]==='log'?'onlog':''}" href="#log">${icon('play')}Log time</a>`}`;
+  $('#top').innerHTML=html`<button class="btn pri" data-act="newMenu" aria-haspopup="menu" aria-label="Novo">${icon('plus')}<span class="lbl">Novo</span></button>${!['log','pensei'].includes(route()[0])&&html`<button class="btn" data-act="penseiMenu" aria-haspopup="menu">${icon('pensei')}Pensei</button>`}<span class="sp"></span><a id="sync" href="#settings" hidden></a>
+   ${t?html`<div class="timer live ${route()[0]==='log'?'onlog':''}"><a class="what" href="#log" aria-label="Abrir o cronômetro">${t.desc||whereTitle(t)||'Em andamento'}</a><span class="clock" data-clock></span><button class="btn" style="border-radius:99px" data-act="stopMenu" aria-haspopup="menu">${icon('stop')}Parar</button></div>`
+      :html`<a class="btn ${route()[0]==='log'?'onlog':''}" href="#log">${icon('play')}Registrar tempo</a>`}`;
   drawSync();tick();
 }
 /** Small state at the top; a click opens Settings. */
-function drawSync(){const e=$('#sync');if(!e)return;const g=status.github,bad=status.macErr?'Mac file not reachable':g==='error'?'Sync problem':'';
-  e.hidden=!bad&&g==='off';e.className=bad?'late':'mut';e.textContent=bad||{busy:'Syncing…',ok:'Synced '+status.at,offline:'Offline'}[g]||'';e.dataset.tip=status.msg||'Open sync settings'}
+function drawSync(){const e=$('#sync');if(!e)return;const g=status.github,bad=status.macErr?'Arquivo do Mac fora de alcance':g==='error'?'Erro na sincronização':'';
+  e.hidden=!bad&&g==='off';e.className=bad?'late':'mut';e.textContent=bad||{busy:'Sincronizando…',ok:'Sincronizado '+status.at,offline:'Sem internet'}[g]||'';e.dataset.tip=status.msg||'Abrir os ajustes da sincronização'}
 let last='',pointerDown=false,wanted=false,queued=false;
 function draw(){
   wanted=false;const main=$('#main'),[page,...args]=route(),here=location.hash;
@@ -104,9 +104,9 @@ const tipOn=e=>{const el=e.target.closest&&e.target.closest('[data-tip]'),t=$('#
 document.addEventListener('pointerover',tipOn);
 
 /* New, More, clock */
-ACT.newMenu=el=>openMenu(el,html`<button class="mi" data-act="new" data-v="task">Task</button><button class="mi" data-act="new" data-v="project">Project</button><button class="mi" data-act="new" data-v="plan">Planned activity</button><button class="mi" data-act="new" data-v="entry">Past time entry</button>`);
+ACT.newMenu=el=>openMenu(el,html`<button class="mi" data-act="new" data-v="task">Tarefa</button><button class="mi" data-act="new" data-v="project">Projeto</button><button class="mi" data-act="new" data-v="plan">Atividade planejada</button><button class="mi" data-act="new" data-v="entry">Registro de tempo passado</button>`);
 ACT.new=el=>{closeMenu();const[p,a]=route();({task:()=>openTask({project_id:p==='project'?a:''}),project:()=>openProject(['projects','kanban'].includes(p)&&a&&!a.startsWith('k-')?a:''),plan:()=>openPlan({project_id:p==='project'?a:'',date:['today','compare'].includes(p)?a:''}),entry:()=>openEntry({project_id:p==='project'?a:''})})[el.dataset.v]()};
-ACT.moreMenu=el=>openMenu(el,html`${[...MENU,['Other',[['settings','Settings']]]].map(([t,ls])=>html`<div class="mh">${t}</div>${ls.filter(l=>!PHONE.some(p=>p[0]===l[0])).map(l=>html`<a class="mi" href="#${l[0]}">${l[1]}</a>`)}`)}`);
+ACT.moreMenu=el=>openMenu(el,html`${[...MENU,['Outros',[['settings','Ajustes']]]].map(([t,ls])=>html`<div class="mh">${t}</div>${ls.filter(l=>!PHONE.some(p=>p[0]===l[0])).map(l=>html`<a class="mi" href="#${l[0]}">${l[1]}</a>`)}`)}`);
 function tick(){const t=timer();if(!t)return;const s=Math.max(0,Math.floor((Date.now()-t.start)/1000)),p=n=>String(n).padStart(2,'0');document.querySelectorAll('[data-clock]').forEach(e=>{e.textContent=Math.floor(s/3600)+':'+p(Math.floor(s/60)%60)+':'+p(s%60)})}
 setInterval(tick,1000);
 

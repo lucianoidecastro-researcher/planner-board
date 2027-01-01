@@ -9,6 +9,6 @@ export function calendar(d,blocks,slots,beside){
     c.forEach(b=>{b.w=100/cols.length/lanes.length;b.x=k*100/cols.length+b.l*b.w})});   // overlapping blocks share the width of their column
   const now=new Date(),nm=now.getHours()*60+now.getMinutes();
   return html`<div class="dayview" style="height:${(h1-h0)*60*px}px;margin-top:10px">${Array.from({length:h1-h0+1},(_,i)=>html`<div class="hr" style="top:${i*60*px}px"><span>${h0+i}:00</span></div>`)}
-   ${slots&&Array.from({length:(h1-h0)*2},(_,i)=>toTime(h0*60+i*30)).map((t,i)=>html`<button class="slot" tabindex="-1" style="top:${i*30*px}px;height:${30*px}px" data-act="planAt" data-id="${d}" data-v="${t}" data-drop="slot:${t}" aria-label="Plan something at ${t}"></button>`)}
+   ${slots&&Array.from({length:(h1-h0)*2},(_,i)=>toTime(h0*60+i*30)).map((t,i)=>html`<button class="slot" tabindex="-1" style="top:${i*30*px}px;height:${30*px}px" data-act="planAt" data-id="${d}" data-v="${t}" data-drop="slot:${t}" aria-label="Planejar algo às ${t}"></button>`)}
    ${B.map(b=>{const h=Math.max(20,(b.b-b.a)*px-2);return html`<button class="block ${b.done?'done':''}" data-act="${b.act}" data-id="${b.id}" ${b.drag&&raw('draggable="true"')} ${b.drag&&html`data-drag="${b.drag}:${b.id}"`} style="top:${y(b.a)}px;height:${h}px;left:calc(${b.x}% + 4px);width:calc(${b.w}% - 8px);--c:${b.color}" data-tip="${b.tip}"><b>${b.title}</b>${h>38&&b.sub&&html`<br>${b.sub}`}</button>`})}
    ${beside&&html`<div class="mid"></div>`}${d===today()&&nm>=h0*60&&nm<=h1*60&&html`<div class="now" style="top:${y(nm)}px"></div>`}</div>`}
