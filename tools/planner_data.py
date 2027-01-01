@@ -13,7 +13,8 @@ from pathlib import Path
 FOLDER = Path(os.environ.get('PLANNER_FOLDER', '~/PlannerPrivate')).expanduser()
 FILE, BACKUPS = FOLDER / 'planner.json', FOLDER / 'backups'
 TABLES = ['areas', 'activity_types', 'projects', 'people', 'project_people', 'outlets', 'hosts',
-          'submissions', 'tasks', 'plan_items', 'time']
+          'submissions', 'tasks', 'plan_items', 'time', 'thoughts']
+THOUGHTS = ('meta', 'afazer', 'ideia')
 REFS = {'area_id': 'areas', 'parent_id': 'areas', 'project_id': 'projects', 'person_id': 'people',
         'outlet_id': 'outlets', 'task_id': 'tasks', 'activity_id': 'activity_types'}
 DAY, CLOCK, STAMP = r'\d{4}-\d\d-\d\d', r'([01]\d|2[0-3]):[0-5]\d', r'\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d'
@@ -97,6 +98,8 @@ def _check(t, r, ids):
             raise ValueError(f'{t} {r["id"]}: {f} {r[f]!r} does not exist')
     if t == 'time' and r.get('attention') not in (None, '', 1, 2, 3, 4, 5):
         raise ValueError(f'{t} {r["id"]}: attention {r["attention"]!r} is not valid')
+    if t == 'thoughts' and (r.get('kind') not in THOUGHTS or not re.fullmatch(STAMP, str(r.get('at') or ''))):
+        raise ValueError(f'{t} {r["id"]}: needs at (date and time) and kind, one of {THOUGHTS}')
     rules = {'time': {'start': STAMP, 'end': STAMP}, 'plan_items': {'date': DAY, 'start': CLOCK, 'end': CLOCK},
              'tasks': {'due': DAY}, 'projects': {'start': DAY, 'due': DAY}, 'submissions': {'submitted': DAY}}
     for f, rule in rules.get(t, {}).items():

@@ -158,16 +158,18 @@ a.stat:hover{border-color:var(--acc)}
   .logpage{font-size:17px}
   .logpage .sm{font-size:15px}
   .logpage h2{font-size:22px}.logpage h3{font-size:19px}
-  .logpage>div>.panel:first-child{min-height:calc(100dvh - var(--top-h) - 84px - env(safe-area-inset-bottom));display:flex;flex-direction:column;margin-bottom:14px}
+  .logpage .first{min-height:calc(100dvh - var(--top-h) - 84px - env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+  .logpage .first>.panel{margin:0}.logpage .first>.panel+.panel{flex:1;display:flex;flex-direction:column;padding:14px 16px}
+  .logpage .first>.starter>h2{display:none}
   .logpage .starter form{flex:1;display:flex;flex-direction:column}
   .logpage .lgsel{flex:1;align-content:space-evenly}
-  .logpage .field{margin-bottom:10px}.logpage .field>span{font-size:17px;margin-bottom:4px}
-  .logpage .lgsel select{min-height:58px;font-size:20px!important;font-weight:550;padding:6px 12px}
-  .logpage .lgstart{gap:12px}.logpage .lgstart input{flex:none;min-height:58px;font-size:19px!important}
-  .logpage .startbtn{min-height:72px;font-size:23px}.logpage .startbtn svg{width:24px;height:24px}
-  .logpage .recent{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 14px!important;padding:0 16px;scrollbar-width:none}
+  .logpage .field{margin-bottom:6px}.logpage .field>span{font-size:16px;margin-bottom:2px}
+  .logpage .lgsel select{min-height:50px;font-size:20px!important;font-weight:550;padding:6px 12px}
+  .logpage .lgstart{gap:10px}.logpage .lgstart input{flex:none;min-height:50px;font-size:19px!important}
+  .logpage .startbtn{min-height:64px;font-size:23px}.logpage .startbtn svg{width:24px;height:24px}
+  .logpage .recent{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 8px!important;padding:0 16px;scrollbar-width:none}
   .logpage .recent>.sm{display:none}
-  .logpage .areachip{display:block;flex:none;max-width:70vw;min-height:48px;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logpage .areachip .dot{margin-right:6px}
+  .logpage .areachip{display:block;flex:none;max-width:70vw;min-height:44px;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logpage .areachip .dot{margin-right:6px}
   .logpage .item .btn{min-height:48px;font-size:17px}
   .running .runwhat{font-size:24px;line-height:1.25}
   .running .bigclock{font-size:72px;letter-spacing:-.02em}
@@ -175,7 +177,24 @@ a.stat:hover{border-color:var(--acc)}
   .running .t24{width:84px;min-height:48px;font-size:19px!important}.running .addline label{flex:1}
   .stopask{margin-top:auto;padding-top:18px}
   .stopask h3{font-size:22px}
-  .stopask .lvl{min-height:110px;font-size:40px}
+  .stopask .lvl{min-height:96px;font-size:40px}
   dialog .lvl{min-height:72px;font-size:30px}
   #tabbar>*{font-size:13px}#tabbar svg{width:25px;height:25px}
+}
+
+/* Pensei: goals, to-dos and ideas */
+.thinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.think{min-height:46px;padding:4px 6px;font-size:16px;font-weight:600;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 12%,var(--surface))}
+.think:hover{background:color-mix(in srgb,var(--c) 24%,var(--surface))}
+.think svg{width:20px;height:20px;color:color-mix(in srgb,var(--c) 75%,var(--ink))}
+.pensei .phead{justify-content:space-between;margin-bottom:8px}.pensei>.thinks{max-width:620px}
+.thinkh{display:flex;gap:8px;align-items:center}.thinkh svg,.thinkk svg{width:20px;height:20px;flex:none;color:color-mix(in srgb,var(--c) 75%,var(--ink))}.thinkh .mut{font-weight:500}
+.thinkk{display:inline-flex;gap:6px;align-items:center;flex:none;width:92px;font-weight:600}
+.thought .t{white-space:pre-wrap}
+@media(max-width:760px){
+  #top .btn.pri .lbl{display:none}#top:has(.timer.live) #sync.mut{display:none}
+  .pensei{padding:10px 16px 14px}.think{min-height:56px;font-size:18px}
+  #menu .think{min-height:56px}
+  dialog .thinkh{font-size:22px}dialog textarea{font-size:18px!important}dialog .dfoot .btn{min-height:46px;font-size:16px}
+  .thought{flex-wrap:wrap;font-size:16px}.thought .t{order:3;flex:1 1 100%}.thought .btn{margin-left:auto}
 }

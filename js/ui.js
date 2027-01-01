@@ -11,6 +11,8 @@ export const onRefresh=f=>{draw=f};
 export const refresh=()=>draw();
 
 const I={
+  pensei:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.8 10.6c.8.7 1.3 1.5 1.3 2.4h5c0-.9.5-1.7 1.3-2.4A6 6 0 0012 3z"/>',
+  flag:'<path d="M5 21V4M5 4.5h12.5l-2.5 4 2.5 4H5"/>',
   today:'<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M9 15l2 2 4-4"/>',
   daylog:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.8" cy="6" r="1"/><circle cx="3.8" cy="12" r="1"/><circle cx="3.8" cy="18" r="1"/>',
   compare:'<rect x="3" y="4" width="7.5" height="16" rx="2"/><rect x="13.5" y="4" width="7.5" height="16" rx="2"/><path d="M5.5 9h2.5M5.5 14h2.5M16 8h2.5M16 12h2.5M16 16h2.5"/>',

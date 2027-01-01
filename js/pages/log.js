@@ -4,13 +4,14 @@ import{rows,timer,setTimer,get,put}from'../store.js';
 import{KINDS,NOKIND,areas,areaOf,inScope,whereArea,planFor,entries,minutes,whereKey,whereTitle,whereColor,otherId,unWhere,LIVE}from'../model.js';
 import{ACT,CHG,INP,SUBMIT,opts,whereOpts,startTimer,levelButtons,timeIn,toast,refresh,icon}from'../ui.js';
 import{entryList}from'./time.js';
+import{penseiBox}from'./pensei.js';
 import{calendar}from'../calendar.js';
 import{logBlocks}from'./day.js';
 export function log(arg){
   const d=/^\d{4}-\d\d-\d\d$/.test(arg||'')?arg:today(),es=entries(d,d).sort((a,b)=>a.start<b.start?-1:1),t=timer(),go=n=>'#log/'+addDays(d,n);
   const planned=planFor(today()).filter(p=>!p.done);
-  return html`<div class="head"><h1>Log time</h1></div><div class="grid2 logpage"><div>${t&&running(t)}
-   ${form(t)}
+  return html`<div class="head"><h1>Log time</h1></div><div class="grid2 logpage"><div><div class="first">${penseiBox()}${t?running(t):form(t)}</div>
+   ${t&&form(t)}
    ${planned.length>0&&html`<section class="panel"><h2>From today's plan</h2>${planned.map(p=>html`<div class="item"><span class="num mut" style="flex:none;width:92px">${p.start?p.start+'–'+p.end:'Any time'}</span><div class="t"><div>${p.title}</div><div class="sm mut">${whereTitle(p)}</div></div><button class="btn" data-act="lgPlan" data-id="${p.id}" aria-label="Start ${p.title}">${icon('play')}Start</button></div>`)}</section>`}
   </div><section class="panel"><div class="phead"><h2>${d===today()?'Logged today':niceDay(d)}</h2><span class="mut">${hm(minutes(es))}</span><span style="flex:1"></span><span class="nav"><a class="btn ico" href="${go(-1)}" aria-label="Previous day">${icon('left')}</a>${d!==today()&&html`<a class="btn" href="#log">Today</a>`}${d<today()&&html`<a class="btn ico" href="${go(1)}" aria-label="Next day">${icon('right')}</a>`}<button class="btn" data-act="entryNew" data-v="${d}">${icon('plus')}Past entry</button></span></div>${calendar(d,logBlocks(d))}${es.length>0&&html`<h3 style="margin:20px 0 4px">Entries</h3>${entryList(es)}`}</section></div>`}
 const running=t=>html`<section class="panel running" style="--c:${whereColor(t)}"><div class="runtop"><div class="t"><div class="runwhat">${whereTitle(t)||t.desc||'No project'}</div><div class="bigclock" data-clock></div></div></div>

@@ -3,7 +3,7 @@
 // its data can be imported. js/sync.js merges copies from GitHub and from this Mac through mergeIn.
 import{sample}from'./sample.js';
 const KEY='planner-board.v1',UIKEY='planner-board.ui';
-export const TABLES=['areas','activity_types','projects','people','project_people','outlets','hosts','submissions','tasks','plan_items','time'];
+export const TABLES=['areas','activity_types','projects','people','project_people','outlets','hosts','submissions','tasks','plan_items','time','thoughts'];
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const blank=()=>Object.fromEntries(TABLES.map(t=>[t,[]]));
 
@@ -64,6 +64,6 @@ export function importAll(text){
   const n=mergeIn(j);save();return n;
 }
 // How you left each page (view, filters, closed groups). Kept on this device only.
-export const ui={group:'area',kgroup:'kind',kdone:false,sort:'',q:'',fs:'',fp:'',ta:'',mainOnly:'',plist:false,shut:{},menu:{},span:6,tr:'week',tg:'attention',theme:'',...read(UIKEY)};
+export const ui={group:'area',kgroup:'kind',kdone:false,sort:'',q:'',fs:'',fp:'',ta:'',mainOnly:'',plist:false,shut:{},menu:{},span:6,tr:'week',tg:'attention',theme:'',th:'',...read(UIKEY)};
 if(ui.tg==='activity')ui.tg='attention';   // totals by activity type no longer exist
 export function setUi(ch){Object.assign(ui,ch);try{localStorage.setItem(UIKEY,JSON.stringify(ui))}catch{}}

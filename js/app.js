@@ -11,6 +11,7 @@ import{timeline}from'./pages/timeline.js';
 import{todayPage,openPlan}from'./pages/today.js';
 import{daylog,compare}from'./pages/day.js';
 import{log}from'./pages/log.js';
+import{penseiPage}from'./pages/pensei.js';
 import{areasPage}from'./pages/areas.js';
 import{week}from'./pages/week.js';
 import{dashboard}from'./pages/dashboard.js';
@@ -20,9 +21,9 @@ import{lists,LISTPAGES}from'./pages/lists.js';
 import{settings}from'./pages/settings.js';
 
 /* To add a page: write js/pages/<name>.js, import it above, add it to PAGES and to MENU. */
-const PAGES={today:todayPage,daylog,compare,log,areas:areasPage,week,tasks,wtasks:tasks,projects,kanban:(a,o)=>projects(a,o,true),project,timeline,dashboard,dday:dayBoard,dweek:weekBoard,dmonth:monthBoard,time,lists,settings};
+const PAGES={today:todayPage,daylog,compare,log,pensei:penseiPage,areas:areasPage,week,tasks,wtasks:tasks,projects,kanban:(a,o)=>projects(a,o,true),project,timeline,dashboard,dday:dayBoard,dweek:weekBoard,dmonth:monthBoard,time,lists,settings};
 /* The menu, by time horizon: [address, name, icon if it differs from the address]. My tasks is in two of them. */
-const MENU=[['Day',[['dday','Dashboard','dashboard'],['log','Log time'],['today','Plan day'],['daylog','Day log'],['compare','Plan vs log'],['tasks','My tasks'],['time','Time history']]],
+const MENU=[['Day',[['dday','Dashboard','dashboard'],['log','Log time'],['pensei','Pensei'],['today','Plan day'],['daylog','Day log'],['compare','Plan vs log'],['tasks','My tasks'],['time','Time history']]],
   ['Week',[['dweek','Dashboard','dashboard'],['week','Plan week'],['wtasks','My tasks','tasks']]],
   ['Month',[['dmonth','Dashboard','dashboard']]],
   ['Long-term',[['dashboard','Dashboard'],['projects','Projects'],['kanban','Kanban'],['timeline','Timeline'],['areas','Areas']]],
@@ -48,7 +49,7 @@ function drawSide(page,arg){
 ACT.menuFold=el=>{const v=el.dataset.v;setUi({menu:{...ui.menu,[v]:!ui.menu[v]}});drawSide(...route());$('#side [data-v="'+v+'"]').focus()};
 function drawTop(){
   const t=timer();
-  $('#top').innerHTML=html`<button class="btn pri" data-act="newMenu" aria-haspopup="menu">${icon('plus')}New</button><span class="sp"></span><a id="sync" href="#settings" hidden></a>
+  $('#top').innerHTML=html`<button class="btn pri" data-act="newMenu" aria-haspopup="menu" aria-label="New">${icon('plus')}<span class="lbl">New</span></button>${!['log','pensei'].includes(route()[0])&&html`<button class="btn" data-act="penseiMenu" aria-haspopup="menu">${icon('pensei')}Pensei</button>`}<span class="sp"></span><a id="sync" href="#settings" hidden></a>
    ${t?html`<div class="timer live ${route()[0]==='log'?'onlog':''}"><a class="what" href="#log" aria-label="Open the running timer">${t.desc||whereTitle(t)||'Timer running'}</a><span class="clock" data-clock></span><button class="btn" style="border-radius:99px" data-act="stopMenu" aria-haspopup="menu">${icon('stop')}Stop</button></div>`
       :html`<a class="btn ${route()[0]==='log'?'onlog':''}" href="#log">${icon('play')}Log time</a>`}`;
   drawSync();tick();
@@ -87,6 +88,8 @@ document.addEventListener('keydown',e=>{const m=$('#menu');if(m.hidden)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const b=[...m.querySelectorAll('button,a')],i=b.indexOf(document.activeElement);b[(i+(e.key==='ArrowDown'?1:-1)+b.length)%b.length].focus()}});
 $('#main').addEventListener('scroll',()=>closeMenu());
 $('#dialog').addEventListener('pointerdown',e=>{if(e.target===e.currentTarget){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeDialog()}});
+
+$('#dialog').addEventListener('close',()=>refresh());   // closed by Escape or a click outside, after typing
 
 /* Drag and drop: data-drag="table:id" onto data-drop="name:value". Phones use the menus instead. */
 let drag=null,over=null;

@@ -61,6 +61,9 @@ export const projColor=id=>{const a=areaOf(get('projects',id));return a?a.color:
 export const projTitle=id=>{const p=get('projects',id);return p?p.title:''};
 /** Nível de consciência: how a logged activity was lived, from 5 (most) to 1 (least), chosen when it stops. Stored in time.attention as a number. Colours go from blue through purple to red: never tell things apart by green against red. */
 export const LEVELS=[[5,'5','#153685'],[4,'4','#5f70cf'],[3,'3','#7d3a9c'],[2,'2','#a62c6c'],[1,'1','#bf1f2b']];
+/** What came to mind (table thoughts): [stored, shown, colour, icon]. To add one, add a line here and its stored word to THOUGHTS in tools/planner_data.py. */
+export const THOUGHTS=[['meta','Metas','#1f6bc4','flag'],['afazer','Afazer','#b45a00','tasks'],['ideia','Ideia','#b03a78','pensei']];
+export const thoughtOf=r=>THOUGHTS.find(k=>k[0]===r.kind)||[r.kind,r.kind,'#5f6b85','pensei'];
 export const NOLEVEL='Sem classificação';
 export const levelOf=e=>LEVELS.find(l=>l[0]===e.attention);
 export const peopleOf=pid=>rows('project_people').filter(x=>x.project_id===pid).map(x=>({link:x.id,...get('people',x.person_id)})).filter(x=>x.name);
