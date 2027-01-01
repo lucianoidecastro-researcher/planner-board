@@ -14,9 +14,9 @@ const PRIO=[['High','Alta','#b3261e'],['Medium','Média','#4a5bd0'],['Low','Baix
 FIELDS['projects.priority']=PRIO;FIELDS['tasks.priority']=PRIO;
 /** Kinds are the fixed top level: kind > area > sub-area > project. A sub-area is an area with a parent_id; on screen it is called Tema. */
 // On screen a kind is called Vida. The stored words (first in each row) stay as they were, so no record had to change.
-export const KINDS=[['spiritual','Elevada','#6a4ce2'],['physical','Física','#127a57'],['social','Interpessoal','#b03a78'],['thinker','Profissional','#1f6bc4'],['public','Pública','#b45a00']];
+export const KINDS=[['spiritual','Elevada','#6a4ce2'],['physical','Física','#127a57'],['social','Interpessoal','#b03a78'],['thinker','Intelectual','#1f6bc4'],['public','Pública','#b45a00']];
 export const NOKIND=['','Sem Vida definida','#6d7485'];
-// An earlier version had 'work' and 'home'. Work now counts as Profissional; home has no equivalent, so it shows as not sorted.
+// An earlier version had 'work' and 'home'. Work now counts as Intelectual; home has no equivalent, so it shows as not sorted.
 export const kindInfo=k=>KINDS.find(o=>o[0]===(k==='work'?'thinker':k))||NOKIND;
 /** What sort of project it is, stored in projects.kind. Only papers and books are submitted anywhere. */
 export const TYPES=[['research','Pesquisa'],['book','Livro ou capítulo'],['other','Outro']];
