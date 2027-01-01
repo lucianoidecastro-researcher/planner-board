@@ -1,7 +1,7 @@
 // Shared interface pieces: icons, coloured cells, menus, dialogs, and the task table used on several pages.
 import{html,raw,$,today,shortDay,hm,sum,plural,byText,uid,dstr,tstr,time24}from'./util.js';
 import{rows,get,put,patch,remove,setTimer,timer,ui,setUi}from'./store.js';
-import{FIELDS,option,HUES,KINDS,NOKIND,areas,areaOf,projColor,projTitle,isOpen,LIVE,LEVELS,planFor,whereKey,whereTitle}from'./model.js';
+import{FIELDS,option,HUES,KINDS,NOKIND,areas,areaOf,projColor,projTitle,isOpen,LIVE,LEVELS,planFor,whereKey,whereTitle,otherId}from'./model.js';
 
 /* ---- registries: pages add their handlers here; app.js calls them ----
    data-act = click, data-chg = change, data-inp = typing, data-submit = form, data-drop = drop target */
@@ -138,11 +138,13 @@ ACT.taskEdit=el=>openTask(get('tasks',el.dataset.id));
 SUBMIT.taskSave=(f,d)=>{const old=get('tasks',f.dataset.id);const r=put('tasks',{...(old||{id:'k'+crypto.randomUUID().slice(0,12)}),...d,title:d.title.trim()||'Tarefa sem título',estimate:+d.estimate||0});setField('tasks',r.id,'status',d.status);closeDialog();refresh()};
 
 /* ---- timer ---- */
+/** Only a kind chosen: the time goes to that kind's area 'Outros', which is made when first needed. */
+export const otherArea=k=>(get('areas',otherId(k))||put('areas',{id:otherId(k),title:'Outros',kind:k,parent_id:''})).id;
 /** Stops the clock and logs the entry. Returns [message, undo]. */
 function finish(level){const t=timer(),a=new Date(t.start),b=new Date(),m=Math.round((b-a)/6e4),f=d=>dstr(d)+'T'+tstr(d);setTimer(null);
   if(m<1)return['Menos de um minuto: nada foi registrado',()=>setTimer(t)];
-  const e=put('time',{id:uid(),start:f(a),end:f(b),project_id:t.project_id||'',area_id:t.area_id||'',task_id:t.task_id||'',attention:level||'',description:t.desc||''});
-  return['Registrado: '+hm(m)+(whereTitle(t)?' em '+whereTitle(t):''),()=>{remove(['time',e.id]);setTimer(t)},e.id]}
+  const e=put('time',{id:uid(),start:f(a),end:f(b),project_id:t.project_id||'',area_id:t.area_id||(!t.project_id&&t.kind&&t.kind!=='none'?otherArea(t.kind):''),task_id:t.task_id||'',attention:level||'',description:t.desc||''});
+  return['Registrado: '+hm(m)+(whereTitle(e)?' em '+whereTitle(e):''),()=>{remove(['time',e.id]);setTimer(t)},e.id]}
 /** The buttons that stop: each also records the nível de consciência. act: what a button does; id: an entry already logged. */
 export const levelButtons=(act,id='')=>html`<div class="levels" role="group" aria-label="Nível de consciência">${LEVELS.map(l=>html`<button type="button" class="btn lvl" style="--c:${l[2]}" data-act="${act}" data-id="${id}" data-v="${l[0]}" aria-label="Nível ${l[1]}">${l[1]}</button>`)}</div>`;
 ACT.timerStop=el=>{closeMenu();if(!timer())return;const[msg,undo,id]=finish(+el.dataset.v);toast(msg+(id?', nível '+el.dataset.v:''),undo);refresh()};

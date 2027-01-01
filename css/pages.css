@@ -115,7 +115,7 @@ a.stat:hover{border-color:var(--acc)}
 .arow.child{padding-left:34px}
 .arow .nm{flex:1 1 170px;min-width:0}.arow select{width:180px}
 @media(max-width:760px){.arow{border-bottom:1px solid var(--line2)}.arow.child{padding-left:16px}.item .tag{display:none}}
-.running .addline select.grow{max-width:none;min-width:200px}
+.running .lgsel{margin-top:12px}
 @media(max-width:760px){.item.plan .times{order:3;width:100%;padding-left:28px}}
 .field>input.t24{width:100%;text-align:left;padding:5px 10px}
 
@@ -171,11 +171,12 @@ a.stat:hover{border-color:var(--acc)}
   .logpage .recent>.sm{display:none}
   .logpage .areachip{display:block;flex:none;max-width:70vw;min-height:44px;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logpage .areachip .dot{margin-right:6px}
   .logpage .item .btn{min-height:48px;font-size:17px}
-  .running .runwhat{font-size:24px;line-height:1.25}
-  .running .bigclock{font-size:72px;letter-spacing:-.02em}
-  .running .addline{gap:12px}.running .addline input.grow,.running .addline select.grow{flex:1 1 100%;min-height:54px;font-size:19px!important}
-  .running .t24{width:84px;min-height:48px;font-size:19px!important}.running .addline label{flex:1}
-  .stopask{margin-top:auto;padding-top:18px}
+  .running .runwhat{font-size:22px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .running .bigclock{font-size:64px;line-height:1.1;letter-spacing:-.02em}
+  .running .addline{gap:12px;margin-top:8px}.running .addline input.grow{flex:1 1 100%;min-height:50px;font-size:19px!important}
+  .running .t24{width:84px;min-height:44px;font-size:19px!important}.running .addline label{flex:1}
+  .logpage .running .lgsel{flex:none;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}.logpage .running .lgsel select{min-height:46px;font-size:17px!important;padding:4px 10px}
+  .stopask{margin-top:auto;padding-top:12px}
   .stopask h3{font-size:22px}
   .stopask .lvl{min-height:96px;font-size:40px}
   dialog .lvl{min-height:72px;font-size:30px}
