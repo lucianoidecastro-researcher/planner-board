@@ -13,7 +13,7 @@ from pathlib import Path
 FOLDER = Path(os.environ.get('PLANNER_FOLDER', '~/PlannerPrivate')).expanduser()
 FILE, BACKUPS = FOLDER / 'planner.json', FOLDER / 'backups'
 TABLES = ['areas', 'activity_types', 'projects', 'people', 'project_people', 'outlets', 'hosts',
-          'submissions', 'tasks', 'plan_items', 'time', 'thoughts']
+          'submissions', 'tasks', 'plan_items', 'time', 'thoughts', 'documents']
 THOUGHTS = ('meta', 'afazer', 'ideia')
 REFS = {'area_id': 'areas', 'parent_id': 'areas', 'project_id': 'projects', 'person_id': 'people',
         'outlet_id': 'outlets', 'task_id': 'tasks', 'activity_id': 'activity_types'}
@@ -121,6 +121,12 @@ def _check_docs(t, r):
         raise ValueError(f'{t} {r["id"]}: docs is not a list of different documents with Overleaf codes')
 
 
+def _check_document(t, r):
+    if t == 'documents' and (not re.fullmatch('[0-9a-f]{24}', r['id']) or not isinstance(r.get('title'), str) or not isinstance(r.get('tags', []), list)
+                             or not re.fullmatch(DAY, str(r.get('at') or '2000-01-01'))):
+        raise ValueError(f'{t} {r["id"]}: needs an Overleaf code as id, a title, and at as a date')
+
+
 def apply(changes):
     """Applies all changes or, if any is wrong, none."""
     with locked():
@@ -144,6 +150,7 @@ def apply(changes):
                 _check(t, r, ids)
                 _check_also(t, r, ids)
                 _check_docs(t, r)
+                _check_document(t, r)
         _backup('before-' + datetime.datetime.now().strftime('%Y-%m-%d-%H%M%S-%f'))
         _write(FILE, data)
     return [(t, r['id']) for t, r in touched]

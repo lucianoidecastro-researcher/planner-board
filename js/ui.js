@@ -22,6 +22,7 @@ const I={
   timeline:'<path d="M3 6h9M8 12h10M12 18h9"/>',
   kanban:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="13" rx="1.5"/>',
   dashboard:'<path d="M5 20v-7M12 20V4M19 20v-10"/>',
+  docs:'<path d="M6 3h8l5 5v13H6zM14 3v5h5M9.5 13h6M9.5 17h6"/>',
   time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
   people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.6c2.1.8 3.5 2.8 3.5 5.4"/>',
   outlets:'<path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"/>',

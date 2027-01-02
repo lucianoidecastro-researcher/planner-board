@@ -1,7 +1,7 @@
 // One project: key facts on top, then tabs.
 import{html,hm,httpsUrl,byText,monthName}from'../util.js';
 import{rows,get,put,patch,remove}from'../store.js';
-import{TYPES,docsOf,alsoOf,areaName,typeOf,canSubmit,topOf,areaOf,peopleOf,tasksOf,isOpen,minutes}from'../model.js';
+import{TYPES,docsOf,docAt,alsoOf,areaName,typeOf,canSubmit,topOf,areaOf,peopleOf,tasksOf,isOpen,minutes}from'../model.js';
 import{ACT,CHG,SUBMIT,cell,opts,areaOpts,taskTable,toast,refresh,icon}from'../ui.js';
 import{entryList}from'./time.js';
 import{subTable}from'./submissions.js';
@@ -30,7 +30,7 @@ export function project(id,tab='tasks'){
 function docList(p){
   const ds=docsOf(p),name=x=>x.title||'Documento sem nome',inp=(x,f,l,ph)=>html`<input class="inline" data-chg="docSet" data-id="${p.id}" data-v="${x.id}" data-f="${f}" value="${x[f]}" placeholder="${ph}" aria-label="${l} de ${name(x)}">`;
   return html`<div class="panel"><h2>Documentos no Overleaf</h2>${ds.length>1&&html`<p class="mut sm">O principal é o que está em uso. Os outros são versões antigas, apresentações ou partes.</p>`}
-   ${ds.length?ds.map((x,i)=>html`<div class="item doc"><div class="t"><div class="dname">${inp(x,'title','Nome','Nome do documento')}</div>${inp(x,'note','Descrição','O que é este documento?')}${(i===0&&ds.length>1||x.at)&&html`<div class="sm mut dinfo">${i===0&&ds.length>1&&html`<b>Principal</b>${x.at&&' · '}`}${x.at&&'Alterado em '+monthName(x.at).toLowerCase()}</div>`}</div>
+   ${ds.length?ds.map((x,i)=>html`<div class="item doc"><div class="t"><div class="dname">${inp(x,'title','Nome','Nome do documento')}</div>${inp(x,'note','Descrição','O que é este documento?')}${(i===0&&ds.length>1||docAt(x))&&html`<div class="sm mut dinfo">${i===0&&ds.length>1&&html`<b>Principal</b>${docAt(x)&&' · '}`}${docAt(x)&&'Alterado em '+monthName(docAt(x)).toLowerCase()}</div>`}</div>
      <div class="dbtn"><a class="btn ${i===0?'pri':''}" target="_blank" rel="noopener" href="https://www.overleaf.com/project/${encodeURIComponent(x.id)}" aria-label="Abrir ${name(x)} no Overleaf">Abrir</a>${i>0&&html`<button class="btn" data-act="docMain" data-id="${p.id}" data-v="${x.id}" aria-label="Tornar ${name(x)} o principal">Tornar principal</button>`}<button class="btn ghost bad" data-act="docDel" data-id="${p.id}" data-v="${x.id}" aria-label="Retirar ${name(x)}">Retirar</button></div></div>`):html`<p class="empty">Nenhum documento ainda.</p>`}
    <form class="addline" data-submit="docAdd" data-id="${p.id}"><input class="grow" name="url" placeholder="Cole o endereço do projeto no Overleaf" autocomplete="off" aria-label="Endereço no Overleaf"><input class="grow" name="title" placeholder="Nome (opcional)" autocomplete="off" aria-label="Nome do documento"><button class="btn">Adicionar</button></form></div>`}
 const setDocs=(id,docs)=>patch('projects',id,{docs,overleaf:''}),docs=id=>docsOf(get('projects',id));
@@ -40,7 +40,7 @@ ACT.docDel=el=>{const{id,v}=el.dataset,was=docs(id);setDocs(id,was.filter(x=>x.i
 SUBMIT.docAdd=(f,d)=>{const id=f.dataset.id,was=docs(id),code=(d.url.match(/(?:^|\/project\/)([0-9a-f]{24})(?![0-9a-z])/)||[])[1];
   if(!code){toast('Cole o endereço que aparece quando o projeto está aberto no Overleaf');return}
   if(was.some(x=>x.id===code)){toast('Esse documento já está neste projeto');return}
-  setDocs(id,[...was,{id:code,title:d.title.trim(),note:''}]);refresh()};
+  setDocs(id,[...was,{id:code,title:d.title.trim()||(get('documents',code)||{}).title||'',note:''}]);refresh()};
 function details(p,ps){
   const id=p.id,free=rows('people').filter(x=>!ps.some(y=>y.id===x.id)).sort(byText(x=>x.name));
   const f=(k,l,ph)=>html`<label class="field"><span>${l}</span><input data-chg="field" data-t="projects" data-id="${id}" data-f="${k}" value="${p[k]}" placeholder="${ph||''}"></label>`;

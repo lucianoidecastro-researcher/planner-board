@@ -3,7 +3,7 @@
 // its data can be imported. js/sync.js merges copies from GitHub and from this Mac through mergeIn.
 import{sample}from'./sample.js';
 const KEY='planner-board.v1',UIKEY='planner-board.ui';
-export const TABLES=['areas','activity_types','projects','people','project_people','outlets','hosts','submissions','tasks','plan_items','time','thoughts'];
+export const TABLES=['areas','activity_types','projects','people','project_people','outlets','hosts','submissions','tasks','plan_items','time','thoughts','documents'];
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const blank=()=>Object.fromEntries(TABLES.map(t=>[t,[]]));
 

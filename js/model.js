@@ -44,6 +44,8 @@ export function inScope(v){if(!v)return()=>true;
   const ids=within(v);return p=>ids.includes(p.area_id)}
 /** A project's documents (each is one project on Overleaf): [{id: its code there, title, note, at: last change there}]. The first is the main one. Until 1 Jan 2027 there was only a code, in overleaf. */
 export const docsOf=p=>Array.isArray(p.docs)?p.docs:p.overleaf?[{id:p.overleaf,title:'',note:''}]:[];
+/** Last change of a document: the later of the project's note of it and the list in the table documents. */
+export const docAt=x=>[x.at||'',(get('documents',x.id)||{}).at||''].sort()[1];
 /** Secondary areas of a project: ids in also_ids that still exist and are not its main area. */
 export function alsoOf(p){if(!Array.isArray(p.also_ids)||!p.also_ids.length)return[];const all=areas();return p.also_ids.map(id=>all.find(a=>a.id===id)).filter(a=>a&&a.id!==p.area_id)}
 /** Where a project sits within a scope: its main area, else its first secondary area there, else nothing. */
