@@ -1,8 +1,8 @@
 // Documentos: every document on Overleaf in one list, to find it, open it and connect it to a project.
 // The list is the table documents; what connects one to a project is still projects.docs (see docsOf in model.js).
-import{html,monthName,plural}from'../util.js';
+import{html,$,monthName,plural}from'../util.js';
 import{rows,get,put,patch}from'../store.js';
-import{docsOf,docAt,areas,areaOf,areaName,inView,newType}from'../model.js';
+import{KINDS,NOKIND,docsOf,docAt,areas,areaOf,areaName,inScope,inView,newType}from'../model.js';
 import{ACT,CHG,INP,SUBMIT,opts,areaOpts,seg,openDialog,closeDialog,toast,refresh}from'../ui.js';
 const STEP=60;
 let q='',area='',show='all',sort='at',max=STEP;   // not kept: the page starts on everything
@@ -31,16 +31,28 @@ CHG.docSort=el=>{sort=el.value;refresh()};
 ACT.docShow=el=>{show=el.dataset.v;max=STEP;refresh()};
 ACT.docMore=()=>{max+=STEP;refresh()};
 ACT.docOut=el=>{const{id,v}=el.dataset,was=get('documents',id);if(!was)return;const set=out=>patch('documents',id,{out});set(v?1:0);toast(v?'Deixado de fora. No Overleaf nada muda.':'De volta a Sem projeto',()=>set(was.out||0));refresh()};
-/* Connecting: to a project that exists, or to a new one. */
-ACT.docLink=el=>{const d=all().find(x=>x.id===el.dataset.id);if(!d)return;const as=areas(),ps=rows('projects').sort((a,b)=>a.title.localeCompare(b.title)),none=ps.filter(p=>!as.some(a=>a.id===p.area_id));
-  const group=(l,list)=>list.length>0&&html`<optgroup label="${l}">${opts(list.map(p=>[p.id,p.title]))}</optgroup>`;
-  openDialog(html`<h2>Ligar a um projeto</h2><p class="mut">${d.title}</p><form data-submit="docLinkSave" data-id="${d.id}">
-  <label class="field"><span>Projeto</span><select name="project_id" data-chg="docWhere" required><option value="">Escolha um projeto</option><option value="new">+ Projeto novo</option>${as.filter(a=>!a.parent).flatMap(a=>[a,...as.filter(x=>x.parent===a.id)]).map(a=>group(areaName(a),ps.filter(p=>p.area_id===a.id)))}${group('Sem área',none)}</select></label>
-  <div data-new hidden><label class="field"><span>Título do projeto novo</span><input name="title" value="${plain(d.title)===d.title?d.title:d.title.replace(/_+/g,' ')}" autocomplete="off"></label><label class="field"><span>Área</span><select name="area_id">${areaOpts('','Sem área')}</select></label></div>
+/* Connecting, step by step as in Registrar tempo: Vida, then area, tema (only if the area has some) and project. Each choice appears after the one above it.
+   seat is the last place used: it is offered again for the next document. */
+let seat={k:'',a:'',s:''};
+const OLD=['Published','Archived'];
+function steps(p=''){const all=areas(),{k,a,s}=seat,inKind=x=>!x.parent&&(x.kind||'none')===k,tops=all.filter(inKind),subs=all.filter(x=>x.parent&&x.parent===a),none=p=>!all.some(x=>x.id===p.area_id);
+  const ps=rows('projects').filter(k==='none'&&!a?none:inScope(s||a)).sort((x,y)=>x.title.localeCompare(y.title)),m=x=>[x.id,x.title],ready=a||(k==='none'&&!tops.length);
+  const sel=(f,l,o)=>html`<label class="field"><span>${l}</span><select data-chg="docStep" data-f="${f}" required>${o}</select></label>`;
+  const group=(l,list)=>list.length>0&&html`<optgroup label="${l}">${opts(list.map(m),p)}</optgroup>`,live=ps.filter(x=>!OLD.includes(x.status));
+  return html`${sel('k','Vida',opts([...KINDS.map(x=>[x[0],x[1]]),...(all.some(x=>!x.kind)||rows('projects').some(none)?[['none',NOKIND[1]]]:[])],k,'Escolha'))}
+   ${k&&tops.length>0&&sel('a','Área',opts(tops.map(m),a,'Escolha'))}${a&&subs.length>0&&html`<label class="field"><span>Tema</span><select data-chg="docStep" data-f="s">${opts(subs.map(m),s,'Qualquer tema')}</select></label>`}
+   ${ready&&sel('p','Projeto',html`<option value="">${ps.length?'Escolha':'Nenhum projeto aqui ainda'}</option>${opts([['new','+ Projeto novo'+(a?' em '+all.find(x=>x.id===(s||a)).title:'')]],p)}${s||!subs.length?group('Em aberto',live):html`${group('Sem tema',live.filter(x=>x.area_id===a))}${subs.map(u=>group(u.title,live.filter(x=>x.area_id===u.id)))}`}${group('Concluídos e arquivados',ps.filter(x=>OLD.includes(x.status)))}`)}`}
+ACT.docLink=el=>{const d=all().find(x=>x.id===el.dataset.id);if(!d)return;const as=areas(),at=id=>as.some(a=>a.id===id);
+  if(!at(seat.a))seat={k:seat.k,a:'',s:''};else if(!at(seat.s))seat.s='';
+  openDialog(html`<h2>Ligar a um projeto</h2><p class="mut">${d.title}</p><form data-submit="docLinkSave" data-id="${d.id}"><div id="docsteps">${steps()}</div>
+  <label class="field" data-new hidden><span>Título do projeto novo</span><input name="title" value="${d.title.replace(/_+/g,' ')}" autocomplete="off"></label>
   <label class="field"><span>O que é este documento? (opcional)</span><input name="note" autocomplete="off" placeholder="Por exemplo: versão enviada à revista"></label>
   <div class="dfoot"><button class="btn pri">Ligar</button><button type="button" class="btn" data-act="closeDialog">Cancelar</button></div></form>`)};
-CHG.docWhere=el=>{const f=el.form,on=el.value==='new';f.querySelector('[data-new]').hidden=!on;f.title.required=on};
-SUBMIT.docLinkSave=(f,v)=>{const d=all().find(x=>x.id===f.dataset.id);if(!d)return;const doc={id:d.id,title:d.title,note:v.note.trim(),...(d.at&&{at:d.at})};
-  let p;if(v.project_id==='new'){const title=v.title.trim();if(!title)return;p=put('projects',{id:'p'+crypto.randomUUID().slice(0,12),title,area_id:v.area_id,status:'Idea',kind:newType(v.area_id),priority:'',start:'',due:'',folder:'',overleaf:'',github:'',notes:'',docs:[doc]})}
-  else{p=get('projects',v.project_id);if(!p)return;const was=docsOf(p);if(!was.some(x=>x.id===d.id))patch('projects',p.id,{docs:[...was,doc],overleaf:''})}
-  closeDialog();toast('Ligado a '+p.title,()=>{const now=get('projects',p.id);if(now)patch('projects',p.id,v.project_id==='new'?{x:1}:{docs:docsOf(now).filter(x=>x.id!==d.id)})});refresh()};
+CHG.docStep=el=>{const{f}=el.dataset,v=el.value,form=el.form;
+  if(f!=='p'){seat=f==='k'?{k:v,a:'',s:''}:f==='a'?{...seat,a:v,s:''}:{...seat,s:v};$('#docsteps').innerHTML=steps();$('#docsteps [data-f='+f+']').focus()}
+  const on=f==='p'&&v==='new';$('[data-new]',form).hidden=!on;form.elements.title.required=on};
+SUBMIT.docLinkSave=(f,v)=>{const d=all().find(x=>x.id===f.dataset.id),e=$('[data-f=p]',f),to=e&&e.value;if(!d||!to){toast('Escolha um projeto');return}
+  const doc={id:d.id,title:d.title,note:v.note.trim(),...(d.at&&{at:d.at})},fresh=to==='new',area_id=seat.s||seat.a;let p;
+  if(fresh){const title=v.title.trim();if(!title)return;p=put('projects',{id:'p'+crypto.randomUUID().slice(0,12),title,area_id,status:'Idea',kind:newType(area_id),priority:'',start:'',due:'',folder:'',overleaf:'',github:'',notes:'',docs:[doc]})}
+  else{p=get('projects',to);if(!p)return;const was=docsOf(p);if(!was.some(x=>x.id===d.id))patch('projects',p.id,{docs:[...was,doc],overleaf:''})}
+  closeDialog();toast('Ligado a '+p.title,()=>{const now=get('projects',p.id);if(now)patch('projects',p.id,fresh?{x:1}:{docs:docsOf(now).filter(x=>x.id!==d.id)})});refresh()};
