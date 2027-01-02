@@ -1,7 +1,7 @@
 // Shared interface pieces: icons, coloured cells, menus, dialogs, and the task table used on several pages.
 import{html,raw,$,today,shortDay,hm,sum,plural,byText,uid,dstr,tstr,time24}from'./util.js';
 import{rows,get,put,patch,remove,setTimer,timer,ui,setUi}from'./store.js';
-import{FIELDS,option,HUES,KINDS,NOKIND,WEEKS,weekType,areas,areaOf,projColor,projTitle,isOpen,LIVE,LEVELS,planFor,whereKey,whereTitle,otherId}from'./model.js';
+import{FIELDS,option,HUES,KINDS,NOKIND,WEEKS,weekType,areas,areaOf,projColor,projTitle,isOpen,FINISHED,RECSTATUS,recurring,isLive,choices,LEVELS,planFor,whereKey,whereTitle,otherId}from'./model.js';
 
 /* ---- registries: pages add their handlers here; app.js calls them ----
    data-act = click, data-chg = change, data-inp = typing, data-submit = form, data-drop = drop target */
@@ -39,17 +39,19 @@ export const icon=(n,cls='')=>raw('<svg class="'+cls+'" viewBox="0 0 24 24" fill
 /* ---- small pieces ---- */
 /** Full-width coloured cell; a click opens the list of values. */
 export const cell=(t,r,f)=>{const o=option(t+'.'+f,r[f]);
-  return html`<button class="fill ${o[2]?'':'none'}" style="--c:${o[2]}" data-act="pick" data-t="${t}" data-id="${r.id}" data-f="${f}" aria-haspopup="menu" aria-label="${{status:'Situação',priority:'Prioridade',value:'Relevância',stage:'Completude',turn:'De quem é a vez'}[f]||f}: ${o[1]}. Mudar">${o[2]?o[1]:'–'}</button>`};
+  return html`<button class="fill ${o[2]?'':'none'}" style="--c:${o[2]}" data-act="pick" data-t="${t}" data-id="${r.id}" data-f="${f}" aria-haspopup="menu" aria-label="${{status:'Situação',priority:'Prioridade',value:'Relevância',stage:'Completude',turn:'De quem é a vez',nature:'Natureza'}[f]||f}: ${o[1]}. Mudar">${o[2]?o[1]:'–'}</button>`};
 export const tag=(t,r,f,edit)=>{const o=option(t+'.'+f,r[f]),b=html`class="tag ${o[2]?'':'none'}" style="--c:${o[2]}"`;
   return edit?html`<button ${b} data-act="pick" data-t="${t}" data-id="${r.id}" data-f="${f}" aria-haspopup="menu" aria-label="${o[1]}. Mudar">${o[1]}</button>`:html`<span ${b}>${o[1]}</span>`};
 export const opts=(list,val,blank)=>html`${blank!=null&&html`<option value="">${blank}</option>`}${list.map(o=>html`<option value="${o[0]}" ${o[0]===val&&raw('selected')}>${o[1]}</option>`)}`;
-export const projOpts=(val,blank='Sem projeto')=>{const ps=rows('projects').sort(byText(p=>p.title)),m=p=>[p.id,p.title],live=p=>LIVE.includes(p.status);
-  return html`<option value="">${blank}</option><optgroup label="Em andamento">${opts(ps.filter(live).map(m),val)}</optgroup><optgroup label="Outros">${opts(ps.filter(p=>!live(p)).map(m),val)}</optgroup>`};
+/** Options for projects, in groups. What is finished comes last. */
+export function projGroups(ps,val){const g={live:[],rec:[],other:[],old:[]};ps.forEach(p=>g[FINISHED.includes(p.status)?'old':recurring(p)?'rec':isLive(p)?'live':'other'].push([p.id,p.title]));
+  return[['live','Em andamento'],['rec','Recorrentes'],['other','Outros'],['old','Concluídos e arquivados']].map(([k,l])=>g[k].length>0&&html`<optgroup label="${l}">${opts(g[k],val)}</optgroup>`)}
+export const projOpts=(val,blank='Sem projeto')=>html`<option value="">${blank}</option>${projGroups(rows('projects').sort(byText(p=>p.title)),val)}`;
 const byKind=f=>[...KINDS,NOKIND].map(k=>{const as=areas().filter(a=>a.kind===k[0]);return as.length>0&&f(k,as.filter(a=>!a.parent).flatMap(a=>[a,...as.filter(x=>x.parent===a.id)]))});
 /** Areas with their sub-areas, under each kind. kinds: each kind can be chosen too. */
 export const areaOpts=(val,blank,kinds)=>html`<option value="">${blank}</option>${byKind((k,as)=>html`<optgroup label="${k[1]}">${opts([...(kinds?[['k-'+k[0],'Tudo em '+k[1]]]:[]),...as.map(a=>[a.id,(a.parent?'\u00a0\u00a0› ':'')+a.title])],val)}</optgroup>`)}`;
-/** Projects and areas together, for plans and time. Finished projects come last. */
-export function whereOpts(r){const val=whereKey(r),ps=rows('projects').sort(byText(p=>p.title)),old=p=>['Published','Archived'].includes(p.status),m=p=>['p:'+p.id,p.title],as=areas();
+/** Projects and areas together, in a single list, for the line that adds to the day's plan. Elsewhere use js/where.js. Finished projects come last. */
+export function whereOpts(r){const val=whereKey(r),ps=rows('projects').sort(byText(p=>p.title)),old=p=>FINISHED.includes(p.status),m=p=>['p:'+p.id,p.title],as=areas();
   return html`<option value="">Sem projeto</option>${byKind((k,list)=>list.map(a=>html`<optgroup label="${a.parent?as.find(x=>x.id===a.parent).title+' › '+a.title:a.title}">${opts([['a:'+a.id,a.title+' (sem projeto)'],...ps.filter(p=>p.area_id===a.id&&!old(p)).map(m)],val)}</optgroup>`))}<optgroup label="Sem área">${opts(ps.filter(p=>!old(p)&&!areaOf(p)).map(m),val)}</optgroup><optgroup label="Concluídos e arquivados">${opts(ps.filter(old).map(m),val)}</optgroup>`}
 export const seg=(act,list,val,label)=>html`<div class="seg" role="group" aria-label="${label}">${list.map(o=>html`<button data-act="${act}" data-v="${o[0]}" class="${o[0]===val?'on':''}" aria-pressed="${o[0]===val?'true':'false'}">${o[1]}</button>`)}</div>`;
 const initials=n=>n.split(/\s+/).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase();
@@ -80,13 +82,16 @@ export function openMenu(anchor,content,min=180){
 }
 export function closeMenu(back){const m=$('#menu');if(m.hidden)return;m.hidden=true;if(back&&menuFrom){const e=$(menuFrom);if(e)e.focus()}}
 ACT.pick=el=>{const{t,id,f}=el.dataset,r=get(t,id);if(!r)return;
-  openMenu(el,html`${FIELDS[t+'.'+f].map(o=>html`<button role="menuitemradio" aria-checked="${o[0]===(r[f]||'')?'true':'false'}" class="fill ${o[2]?'':'none'}" style="--c:${o[2]}" data-act="picked" data-t="${t}" data-id="${id}" data-f="${f}" data-v="${o[0]}">${o[1]}</button>`)}`)};
+  openMenu(el,html`${choices(t+'.'+f,r).map(o=>html`<button role="menuitemradio" aria-checked="${o[0]===(r[f]||'')?'true':'false'}" class="fill ${o[2]?'':'none'}" style="--c:${o[2]}" data-act="picked" data-t="${t}" data-id="${id}" data-f="${f}" data-v="${o[0]}">${o[1]}</button>`)}`)};
 ACT.picked=el=>{const{t,id,f,v}=el.dataset,was=get(t,id);if(!was)return;setField(t,id,f,v);closeMenu(true);
   // A project that is finished or put away leaves some pages, so this change can be undone.
-  if(t==='projects'&&f==='status'&&v!==was.status&&['Published','Archived'].includes(v))toast(option('projects.status',v)[1]+': '+was.title,()=>setField(t,id,f,was.status));refresh()};
+  if(t==='projects'&&f==='status'&&v!==was.status&&FINISHED.includes(v))toast(option('projects.status',v)[1]+': '+was.title,()=>setField(t,id,f,was.status));
+  if(t==='projects'&&f==='nature'&&v!==(was.nature||''))toast(v?'Agora é recorrente: fica fora das contas por situação':'Agora é um projeto com conclusão',()=>put(t,was));refresh()};
+/** A project that becomes recurring keeps its status only if recurring projects can have it. */
+export const recStatus=s=>RECSTATUS.includes(s)?{}:{status:s==='Published'?'Archived':'Active'};
 /** One place for edits, so that finishing a task also ticks it in today's plan. */
 export function setField(t,id,f,v){
-  patch(t,id,{[f]:v});
+  patch(t,id,{[f]:v,...(t==='projects'&&f==='nature'&&v&&recStatus(get(t,id).status))});
   if(t==='tasks'&&f==='status')planFor(today()).filter(p=>p.task_id===id&&!!p.done!==(v==='done')).forEach(p=>patch('plan_items',p.id,{done:v==='done'}));
 }
 CHG.field=el=>{const{t,id,f}=el.dataset;let v=el.value;

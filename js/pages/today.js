@@ -3,6 +3,7 @@ import{html,raw,today,addDays,hm,sum}from'../util.js';
 import{rows,get,put,patch,remove}from'../store.js';
 import{planFor,whereTitle,whereColor,unWhere,projTitle,bucket,isOpen}from'../model.js';
 import{ACT,CHG,SUBMIT,DROP,whereOpts,planTask,setField,toast,refresh,timeIn,icon,openDialog,closeDialog}from'../ui.js';
+import{placeBlock,chosen}from'../where.js';
 import{calendar,toMin,toTime}from'../calendar.js';
 import{dayOf,dayHead,planBlocks}from'./day.js';
 
@@ -27,7 +28,7 @@ const time=(p,f)=>timeIn(html`data-chg="planTime" data-id="${p.id}" data-f="${f}
 const row=p=>html`<div class="item plan ${p.done?'done':''}" draggable="true" data-drag="plan_items:${p.id}"><input type="checkbox" data-chg="planDone" data-id="${p.id}" ${p.done&&raw('checked')} aria-label="Feito: ${p.title}"><div class="t"><div>${p.title}</div><div class="sm mut">${whereTitle(p)&&html`<span class="dot" style="--c:${whereColor(p)}"></span> ${whereTitle(p)}`}${+p.planned>0&&(whereTitle(p)?' · ':'')+hm(+p.planned)}</div></div>
   <span class="times">${time(p,'start')}<span class="mut">a</span>${time(p,'end')}</span><button class="btn ghost ico" data-act="planEdit" data-id="${p.id}" aria-label="Editar ${p.title}">${icon('more')}</button></div>`;
 export function openPlan(p){openDialog(html`<h2>${p.id?'Atividade planejada':'Planejar uma atividade'}</h2><form data-submit="planSave" data-id="${p.id||''}"><label class="field"><span>O quê</span><input name="title" value="${p.title}" autocomplete="off" placeholder="Vazio: usa o nome do projeto ou da área"></label>
-  <label class="field"><span>Projeto ou área</span><select name="where">${whereOpts(p)}</select></label>
+  ${placeBlock(p)}
   <div class="frow"><label class="field"><span>Data</span><input type="date" name="date" required value="${p.date||today()}"></label><label class="field"><span>Início</span>${timeIn(html`name="start"`,p.start)}</label><label class="field"><span>Fim</span>${timeIn(html`name="end"`,p.end)}</label></div>
   <label class="field"><span>Minutos, se não tiver hora marcada</span><input type="number" min="0" step="5" name="planned" value="${p.start?'':p.planned||''}"></label>
   <div class="dfoot"><button class="btn pri">Salvar</button><button type="button" class="btn" data-act="closeDialog">Cancelar</button><span class="sp"></span>${p.id&&html`<button type="button" class="btn ghost bad" data-act="planDel" data-id="${p.id}">Tirar</button>`}</div></form>`)}
@@ -43,6 +44,6 @@ ACT.planSug=el=>{planTask(el.dataset.id,el.dataset.v);refresh()};
 ACT.planCarry=el=>{const d=el.dataset.v,have=new Set(planFor(d).map(p=>p.title));planFor(addDays(d,-1)).filter(p=>!p.done&&!have.has(p.title)).forEach(p=>patch('plan_items',p.id,{date:d,start:'',end:''}));refresh()};
 DROP.slot=(t,id,v)=>{const p=t==='plan_items'&&get(t,id);if(p)patch(t,id,timed({start:v,planned:p.planned}))};
 SUBMIT.planAdd=(f,v)=>{const w=unWhere(v.where),title=v.title.trim()||whereTitle(w);if(!title)return;put('plan_items',{...fresh(),date:f.dataset.d,title,...w,...timed(v)});f.reset();refresh()};
-SUBMIT.planSave=(f,v)=>{const w=unWhere(v.where),old=get('plan_items',f.dataset.id),title=v.title.trim()||whereTitle(w)||'Sem título';
+SUBMIT.planSave=(f,v)=>{const w=chosen(),old=get('plan_items',f.dataset.id),title=v.title.trim()||whereTitle(w)||'Sem título';
   const task=old&&old.project_id===w.project_id?old.task_id:'';
   put('plan_items',{...(old||fresh()),...w,task_id:task,title,date:v.date,...timed(v)});closeDialog();refresh()};

@@ -235,3 +235,4 @@ a.stat:hover{border-color:var(--acc)}
 .btn:disabled{opacity:.4;cursor:default}
 .prline .addline select,.addline select.grow{max-width:none}
 @media(max-width:760px){.item.prline .tag{display:inline-flex;min-height:30px;padding:4px 10px}}
+.recnote{margin:0 0 12px}

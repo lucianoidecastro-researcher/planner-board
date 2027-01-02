@@ -1,8 +1,9 @@
 // Log: choose kind (shown as Vida), area, sub-area and project (what you did last is already chosen), then Start. Stopping is one of five buttons, by nível de consciência. On a phone the first panel fills the screen. Beside it, what was logged that day.
-import{html,today,addDays,niceDay,tstr,hm,byText}from'../util.js';
+import{html,today,addDays,niceDay,tstr,hm}from'../util.js';
 import{rows,timer,setTimer,get}from'../store.js';
-import{KINDS,NOKIND,areas,areaOf,inScope,whereArea,planFor,entries,minutes,whereKey,whereTitle,whereColor,otherId,unWhere,kindInfo,LIVE}from'../model.js';
-import{ACT,CHG,INP,SUBMIT,opts,startTimer,otherArea,levelButtons,timeIn,toast,refresh,icon}from'../ui.js';
+import{planFor,entries,minutes,whereKey,whereTitle,whereColor,unWhere,kindInfo}from'../model.js';
+import{ACT,CHG,INP,SUBMIT,startTimer,levelButtons,timeIn,toast,refresh,icon}from'../ui.js';
+import{levels,change,fields,placeOf}from'../where.js';
 import{entryList}from'./time.js';
 import{penseiBox}from'./pensei.js';
 import{calendar}from'../calendar.js';
@@ -21,19 +22,11 @@ const running=t=>html`<section class="panel running" style="--c:${whereColor(t)}
   <div class="stopask"><h3>Nível de consciência</h3><p class="mut">Toque em um número para parar.</p>${levelButtons('timerStop')}</div></section>`;
 /* What to start: kind > area > sub-area > project. pick is null until you change something; it then starts from what you did last. */
 let pick=null;
-const levels=r=>{const a=whereArea(r);return{k:a?a.kind||'none':r.project_id?'none':'',a:a?a.parent||a.id:'',s:a&&a.parent?a.id:'',p:r.project_id||''}};
 function recent(t){const seen=new Set(t?[whereKey(t)]:[]),out=[];
   for(const e of rows('time').sort((a,b)=>a.start<b.start?1:-1)){const k=whereKey(e);if(!k||seen.has(k)||!whereTitle(e))continue;seen.add(k);out.push(e);if(out.length===3)break}return out}
 /** Where the running activity is. Until an area is chosen, the timer itself remembers the kind. */
 const nowAt=t=>{const c=levels(t);return{...c,k:c.k||t.kind||''}};
 const current=()=>pick||levels(recent(timer())[0]||{});
-/** The choices Vida, Área, Tema (only if the area has some) and Projeto. c: what is chosen; chg: the handler. */
-function fields(c,chg){
-  const all=areas(),inKind=a=>!c.k||(a.kind||'none')===c.k,tops=all.filter(a=>!a.parent&&inKind(a)).sort((x,y)=>(x.id===otherId(x.kind))-(y.id===otherId(y.kind))),subs=all.filter(a=>a.parent&&a.parent===c.a),scope=inScope(c.s||c.a||(c.k&&'k-'+(c.k==='none'?'':c.k)));
-  const ps=rows('projects').filter(p=>p.id===c.p||(scope(p)&&!['Published','Archived'].includes(p.status))).sort(byText(p=>p.title)),live=p=>LIVE.includes(p.status),m=p=>[p.id,p.title];
-  const loose=all.some(a=>!a.kind)||rows('projects').some(p=>!areaOf(p)),sel=(f,l,o)=>html`<label class="field"><span>${l}</span><select data-chg="${chg}" data-f="${f}">${o}</select></label>`;
-  return html`${sel('k','Vida',opts([...KINDS.map(k=>[k[0],k[1]]),...(loose?[['none',NOKIND[1]]]:[])],c.k,'Todas'))}${sel('a','Área',opts(tops.map(m),c.a,tops.length?'Qualquer área':'Nenhuma área ainda'))}${subs.length>0&&sel('s','Tema',opts(subs.map(m),c.s,'Qualquer tema'))}
-    ${sel('p','Projeto',html`<option value="">${c.a||c.k?'Sem projeto':'Escolha um projeto'}</option><optgroup label="Em andamento">${opts(ps.filter(live).map(m),c.p)}</optgroup><optgroup label="Outros">${opts(ps.filter(p=>!live(p)).map(m),c.p)}</optgroup>`)}`}
 function form(t){
   const c=current(),rec=recent(t);
   return html`<section class="panel starter"><h2>${t?'Mudar de atividade':'Iniciar uma atividade'}</h2>${t&&html`<p class="mut sm" style="margin:-6px 0 12px">Registra a atual e começa outra.</p>`}
@@ -42,13 +35,11 @@ function form(t){
    <div class="lgstart"><input id="lgdesc" data-inp="lgDesc" value="${desc}" placeholder="O que vai fazer? (opcional)" autocomplete="off" aria-label="O que vai fazer"><button class="btn startbtn">${icon('play')}${t?'Mudar':'Iniciar'}</button></div></form></section>`}
 let desc='';
 const begin=t=>{pick=null;desc='';startTimer(t);document.getElementById('main').scrollTop=0};
-/** The choices after field f becomes v. A new kind or area clears what is below it; an area, tema or project fills in what is above. */
-const change=(c,f,v)=>f==='k'?{k:v,a:'',s:'',p:''}:f==='a'?(v?levels({area_id:v}):{...c,a:'',s:'',p:''}):f==='s'?{...c,s:v,p:''}:v?levels({project_id:v}):{...c,p:''};
 CHG.lgPick=el=>{pick=change(current(),el.dataset.f,el.value);refresh()};
 ACT.lgRecent=el=>{pick=levels(unWhere(el.dataset.v));refresh()};
 INP.lgDesc=el=>{desc=el.value};
-SUBMIT.lgStart=()=>{const c={...current()},d=desc.trim();if(!c.p&&!c.a&&c.k&&c.k!=='none')c.a=otherArea(c.k);if(!c.p&&!c.a&&(c.k||!d)){toast('Escolha antes uma área ou um projeto');return}
-  begin({project_id:c.p,area_id:c.p?'':c.s||c.a,desc:d})};
+SUBMIT.lgStart=()=>{const c=current(),d=desc.trim();if(!c.p&&!c.a&&(c.k==='none'||(!c.k&&!d))){toast('Escolha antes uma área ou um projeto');return}
+  begin({...placeOf(c),desc:d})};
 ACT.lgPlan=el=>{const p=get('plan_items',el.dataset.id);begin({project_id:p.project_id||'',area_id:p.area_id||'',task_id:p.task_id||'',desc:p.title})};
 INP.timerDesc=el=>{const t=timer();if(t)setTimer({...t,desc:el.value})};
 CHG.timerSet=el=>{const t=timer();if(!t)return;const n=change(nowAt(t),el.dataset.f,el.value);setTimer({...t,project_id:n.p,area_id:n.p?'':n.s||n.a,kind:n.p||n.a?'':n.k,task_id:n.p&&n.p===t.project_id?t.task_id:''});refresh()};

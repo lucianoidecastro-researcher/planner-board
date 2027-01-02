@@ -1,8 +1,9 @@
 // Time history: every entry, and totals by nível de consciência, project, area or co-author.
 import{html,today,addDays,weekStart,niceDay,shortDay,hm,sum,byText,uid}from'../util.js';
 import{rows,get,put,remove,ui,setUi}from'../store.js';
-import{entries,minutes,len,projTitle,whereTitle,whereArea,unWhere,topOf,areaName,kindInfo,LEVELS,NOLEVEL,levelOf,peopleOf,isOpen}from'../model.js';
-import{ACT,CHG,SUBMIT,seg,timeIn,whereOpts,opts,openDialog,closeDialog,toast,refresh,icon}from'../ui.js';
+import{entries,minutes,len,projTitle,whereTitle,whereArea,topOf,areaName,kindInfo,LEVELS,NOLEVEL,levelOf,peopleOf,isOpen}from'../model.js';
+import{placeBlock,chosen}from'../where.js';
+import{ACT,CHG,SUBMIT,seg,timeIn,opts,openDialog,closeDialog,toast,refresh,icon}from'../ui.js';
 export const entryList=(es,dated)=>es.length?es.map(e=>{const l=levelOf(e);return html`<div class="item"><span class="num mut" style="flex:none;width:${dated?150:88}px">${dated&&shortDay(e.start.slice(0,10))+' '}${e.start.slice(11)}–${e.end.slice(11)}</span><div class="t"><div>${e.description||'Sem descrição'}</div><div class="sm mut">${l&&html`<span class="lvltxt"><span class="dot" style="--c:${l[2]}"></span> Nível ${l[1]}</span>`}${l&&!dated&&whereTitle(e)&&' · '}${!dated&&whereTitle(e)}</div></div><span class="num">${hm(len(e))}</span><button class="btn ghost ico" data-act="entryEdit" data-id="${e.id}" aria-label="Editar registro">${icon('more')}</button></div>`}):html`<p class="empty">Nenhum tempo registrado.</p>`;
 export function range(){const t=today(),w=weekStart(t);return({week:[w,addDays(w,6)],last:[addDays(w,-7),addDays(w,-1)],month:[t.slice(0,8)+'01',t.slice(0,8)+'31'],d30:[addDays(t,-29),t],all:['0000','9999'],custom:[ui.from||t,ui.to||t]})[ui.tr]}
 /** Horizontal bars with the value written beside each. */
@@ -26,11 +27,10 @@ CHG.trDate=el=>{if(el.value>'1990'){setUi({[el.dataset.f]:el.value});refresh()}}
 const taskOpts=(pid,val)=>opts(rows('tasks').filter(t=>t.id===val||(isOpen(t)&&(!pid||t.project_id===pid))).sort(byText(t=>t.title)).map(t=>[t.id,t.title]),val,'Sem tarefa');
 export function openEntry(e){const s=e.start||today()+'T09:00',n=e.end||s.slice(0,10)+'T10:00';openDialog(html`<h2>${e.id?'Registro de tempo':'Novo registro de tempo'}</h2><form data-submit="entrySave" data-id="${e.id||''}"><label class="field"><span>Descrição</span><input name="description" value="${e.description}" autocomplete="off"></label>
   <div class="frow"><label class="field"><span>Data</span><input type="date" name="d" required value="${s.slice(0,10)}"></label><label class="field"><span>Início</span>${timeIn(html`name="s" required`,s.slice(11))}</label><label class="field"><span>Fim</span>${timeIn(html`name="e" required`,n.slice(11))}</label></div>
-  <label class="field"><span>Projeto ou área</span><select name="where" data-chg="entryProj">${whereOpts(e)}</select></label><label class="field"><span>Tarefa</span><select name="task_id" id="entrytask">${taskOpts(e.project_id,e.task_id)}</select></label><label class="field"><span>Nível de consciência</span><select name="attention">${opts(LEVELS,e.attention,NOLEVEL)}</select></label>
+  ${placeBlock(e,p=>{document.getElementById('entrytask').innerHTML=taskOpts(p,'')})}<label class="field"><span>Tarefa</span><select name="task_id" id="entrytask">${taskOpts(e.project_id,e.task_id)}</select></label><label class="field"><span>Nível de consciência</span><select name="attention">${opts(LEVELS,e.attention,NOLEVEL)}</select></label>
   <div class="dfoot"><button class="btn pri">Salvar registro</button><button type="button" class="btn" data-act="closeDialog">Cancelar</button><span class="sp"></span>${e.id&&html`<button type="button" class="btn ghost bad" data-act="entryDel" data-id="${e.id}">Apagar</button>`}</div></form>`)}
-CHG.entryProj=el=>{document.getElementById('entrytask').innerHTML=taskOpts(unWhere(el.value).project_id,'')};
 ACT.entryNew=el=>openEntry(el.dataset.v?{start:el.dataset.v+'T09:00'}:{});
 ACT.entryEdit=el=>openEntry(get('time',el.dataset.id));
 ACT.entryDel=el=>{toast('Registro apagado',remove(['time',el.dataset.id]));closeDialog();refresh()};
 SUBMIT.entrySave=(f,v)=>{if(v.s===v.e){toast('O fim precisa ser diferente do início');return}
-  const{d,s,e,where,...rest}=v;put('time',{...(get('time',f.dataset.id)||{id:uid()}),...rest,attention:+v.attention||'',...unWhere(where),start:d+'T'+s,end:(e<s?addDays(d,1):d)+'T'+e});closeDialog();refresh()};
+  const{d,s,e,...rest}=v;put('time',{...(get('time',f.dataset.id)||{id:uid()}),...rest,attention:+v.attention||'',...chosen(),start:d+'T'+s,end:(e<s?addDays(d,1):d)+'T'+e});closeDialog();refresh()};

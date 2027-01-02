@@ -1,7 +1,7 @@
 // One project: key facts on top, then tabs.
 import{html,hm,httpsUrl,byText,monthName}from'../util.js';
 import{rows,get,put,patch,remove}from'../store.js';
-import{TYPES,docsOf,docAt,alsoOf,areaName,typeOf,canSubmit,topOf,areaOf,peopleOf,tasksOf,isOpen,minutes}from'../model.js';
+import{TYPES,docsOf,docAt,alsoOf,areaName,typeOf,recurring,canSubmit,topOf,areaOf,peopleOf,tasksOf,isOpen,minutes}from'../model.js';
 import{ACT,CHG,SUBMIT,cell,opts,areaOpts,taskTable,toast,refresh,icon}from'../ui.js';
 import{entryList}from'./time.js';
 import{subTable}from'./submissions.js';
@@ -21,9 +21,9 @@ export function project(id,tab='tasks'){
   if(!names.some(n=>n[0]===tab))tab='tasks';
   return html`<div class="crumb"><a href="#projects">Projetos</a>${a&&a.parent&&html` / <a href="#projects/${a.parent}">${topOf(a).title}</a>`}${a&&html` / <a href="#projects/${a.id}">${a.title}</a>`}</div>
    <h1><textarea rows="1" class="inline ptitle" id="ptitle" data-chg="field" data-t="projects" data-id="${id}" data-f="title" aria-label="Título do projeto">${p.title}</textarea></h1>
-   <div class="facts" style="margin-top:12px"><div class="fact"><span>Situação</span>${cell('projects',p,'status')}</div><div class="fact"><span>Prioridade</span>${cell('projects',p,'priority')}</div><div class="fact"><span>Relevância</span>${cell('projects',p,'value')}</div><div class="fact"><span>Completude</span>${cell('projects',p,'stage')}</div><div class="fact"><span>De quem é a vez</span>${cell('projects',p,'turn')}</div>
+   <div class="facts" style="margin-top:12px"><div class="fact"><span>Situação</span>${cell('projects',p,'status')}</div><div class="fact"><span>Natureza</span>${cell('projects',p,'nature')}</div><div class="fact"><span>Prioridade</span>${cell('projects',p,'priority')}</div>${!recurring(p)&&html`<div class="fact"><span>Relevância</span>${cell('projects',p,'value')}</div><div class="fact"><span>Completude</span>${cell('projects',p,'stage')}</div><div class="fact"><span>De quem é a vez</span>${cell('projects',p,'turn')}</div>`}
     <div class="fact"><span>Área</span><select data-chg="field" data-t="projects" data-id="${id}" data-f="area_id" aria-label="Área">${areaOpts(p.area_id,'Sem área')}</select></div>
-    <div class="fact"><span>Início</span>${inp('start','date')}</div><div class="fact"><span>Prazo</span>${inp('due','date')}</div><div class="fact"><span>Horas registradas</span><div class="val num">${hm(minutes(es))}</div></div></div>
+    <div class="fact"><span>Início</span>${inp('start','date')}</div>${(!recurring(p)||p.due)&&html`<div class="fact"><span>Prazo</span>${inp('due','date')}</div>`}<div class="fact"><span>Horas registradas</span><div class="val num">${hm(minutes(es))}</div></div></div>
    <div class="also"><span class="mut">Também em</span>${alsoOf(p).map(x=>html`<span class="chip">${areaName(x)}<button data-act="alsoDel" data-id="${id}" data-v="${x.id}" aria-label="Tirar ${areaName(x)}">✕</button></span>`)}<select data-chg="alsoAdd" data-id="${id}" aria-label="Acrescentar uma área secundária">${areaOpts('','+ Área secundária')}</select></div>
    <nav class="tabs" aria-label="Partes do projeto">${names.map(([k,l,n])=>html`<a href="#project/${id}/${k}" class="${tab===k?'on':''}">${l}${n>0&&' '+n}</a>`)}</nav>${TABS[tab]()}`}
 /** The project's documents on Overleaf, the main one first. */

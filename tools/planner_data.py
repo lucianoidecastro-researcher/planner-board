@@ -133,6 +133,8 @@ def _check_document(t, r, ids):
 def _check_week(t, r):
     if t == 'projects' and r.get('turn') not in (None, '', 'Me', 'Coauthors', 'Journal'):
         raise ValueError(f'{t} {r["id"]}: turn {r["turn"]!r} is not valid')
+    if t == 'projects' and (r.get('nature') not in (None, '', 'Recurring') or r.get('nature') and r.get('status') not in ('Active', 'On hold', 'Archived')):
+        raise ValueError(f'{t} {r["id"]}: nature is Recurring or empty, and a recurring project is Active, On hold or Archived')
     if t == 'weeks' and (not re.fullmatch(DAY, r['id']) or datetime.date.fromisoformat(r['id']).weekday() or r.get('type') not in ('', 'travel', 'rest', 'intense')):
         raise ValueError(f'{t} {r["id"]}: needs the date of a Monday as id, and a known type')
 

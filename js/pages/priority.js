@@ -2,18 +2,19 @@
 // and the queue: projects.queue is a place in the order (any positive number), projects.turn says whose turn it is, projects.ask when to ask the coauthors.
 import{html,raw,today,monthName,plural}from'../util.js';
 import{rows,get,patch,ui,setUi}from'../store.js';
-import{FIELDS,areas,areaOf,areaName,topOf,kindInfo,seatIn,inView,docsOf,docAt}from'../model.js';
+import{FIELDS,FINISHED,recurring,areas,areaOf,areaName,topOf,kindInfo,seatIn,inView,docsOf,docAt}from'../model.js';
 import{ACT,CHG,DROP,tag,icon,opts,openMenu,closeMenu,toast,refresh}from'../ui.js';
 import{places}from'./projects.js';
 const V=FIELDS['projects.value'].filter(o=>o[0]),S=FIELDS['projects.stage'].filter(o=>o[0]),ORDER=FIELDS['projects.status'].map(o=>o[0]),RANK={Resubmit:0,Active:1,'Under review':2};
 const known=(l,v)=>l.some(o=>o[0]===v),sorted=p=>known(V,p.value)&&known(S,p.stage),rank=p=>RANK[p.status]??3+ORDER.indexOf(p.status);
 const away=p=>['Coauthors','Journal'].includes(p.turn),queued=p=>+p.queue>0,mine=p=>queued(p)&&!away(p),byQueue=(a,b)=>a.queue-b.queue;
+const isOpenWork=p=>!recurring(p)&&!FINISHED.includes(p.status);
 const lastDoc=p=>docsOf(p).map(docAt).sort().pop()||'';
 /** areaId as in the page Projetos. Without one it shows Intelectual; 'all' shows every Vida. */
 export function priorityPage(areaId='k-thinker',only=''){
   if(areaId==='all')areaId='';
   const every=areas(),area=every.find(a=>a.id===areaId),kind=areaId.startsWith('k-')?kindInfo(areaId.slice(2)):null,top=topOf(area),subs=top?every.filter(a=>a.parent===top.id):[],seat=seatIn(area||kind?areaId:'');
-  const open=rows('projects').filter(p=>!['Published','Archived'].includes(p.status)),all=open.filter(p=>seat(p)!==null&&(only!=='none'||seat(p)===areaId)).sort((a,b)=>rank(a)-rank(b)||a.title.localeCompare(b.title)),todo=all.filter(p=>!sorted(p)),tab=['grid','queue'].includes(ui.prtab)?ui.prtab:'';
+  const open=rows('projects').filter(isOpenWork),all=open.filter(p=>seat(p)!==null&&(only!=='none'||seat(p)===areaId)).sort((a,b)=>rank(a)-rank(b)||a.title.localeCompare(b.title)),todo=all.filter(p=>!sorted(p)),tab=['grid','queue'].includes(ui.prtab)?ui.prtab:'';
   return html`<div class="head"><h1>Prioridades</h1><span class="sub">${plural(all.length,'projeto')} em aberto</span><span class="sp"></span><div class="seg" role="group" aria-label="Modo de ver">${[['','Classificar ('+todo.length+')'],['grid','Matriz ('+(all.length-todo.length)+')'],['queue','Fila ('+all.filter(mine).length+')']].map(([v,l])=>html`<button data-act="prTab" data-v="${v}" class="${tab===v?'on':''}" aria-pressed="${tab===v?'true':'false'}">${l}</button>`)}</div></div>
   <div class="tools">${places(every,kind||(top&&kindInfo(top.kind)),top,subs,areaId,only,top?open.filter(inView(top.id)):[])}</div>
   ${tab==='queue'?queue(all):tab==='grid'?matrix(all.filter(sorted)):todo.length?html`<section class="panel">${todo.map(line)}</section>`:html`<div class="panel empty">${all.length?'Todos classificados. Veja a Matriz.':'Nenhum projeto em aberto aqui.'}</div>`}`}
@@ -45,7 +46,7 @@ function queue(all){
    ${free.length>0&&html`<div class="addline"><select class="grow" data-chg="qAdd" aria-label="Pôr um projeto na fila"><option value="">+ Pôr um projeto no fim da fila</option>${V.flatMap(v=>S.map(s=>group(v[1]+' · '+s[1],free.filter(p=>p.value===v[0]&&p.stage===s[0]))))}${group('Sem classificação',free.filter(p=>!sorted(p)))}</select></div>`}</section>
   <section class="panel"><div class="phead"><h2>Com coautores</h2><span class="mut">${co.length||''}</span></div>${co.length?co.map(p=>qrow(p,'',html`<label class="qask"><span class="sm mut">Perguntar em</span><input type="date" class="${p.ask&&p.ask<=today()?'late':''}" data-chg="field" data-t="projects" data-id="${p.id}" data-f="ask" value="${p.ask||''}" aria-label="Quando perguntar sobre ${p.title}"></label>${back(p)}`)):html`<p class="empty">Nenhum projeto com coautores agora.</p>`}</section>
   <section class="panel"><div class="phead"><h2>Com a revista</h2><span class="mut">${jo.length||''}</span></div>${jo.length?jo.map(p=>qrow(p,'',back(p))):html`<p class="empty">Nenhum projeto com uma revista agora.</p>`}</section>`}
-const line2=skip=>rows('projects').filter(p=>mine(p)&&p.id!==skip&&!['Published','Archived'].includes(p.status)).sort(byQueue);
+const line2=skip=>rows('projects').filter(p=>mine(p)&&p.id!==skip&&isOpenWork(p)).sort(byQueue);
 const change=(id,ch,msg)=>{const p=get('projects',id),was=Object.fromEntries(Object.keys(ch).map(k=>[k,p[k]||'']));patch('projects',id,ch);toast(msg+': '+p.title,()=>patch('projects',id,was));refresh()};
 ACT.qMove=el=>{const ids=[...el.closest('.panel').querySelectorAll('[data-act=qOut]')].map(b=>b.dataset.id),i=ids.indexOf(el.dataset.id),a=get('projects',ids[i]),b=get('projects',ids[i+ +el.dataset.v]);if(!a||!b)return;
   const x=a.queue,y=b.queue;patch('projects',a.id,{queue:y});patch('projects',b.id,{queue:x});refresh()};

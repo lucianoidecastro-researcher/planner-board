@@ -2,7 +2,7 @@
 import{html,raw,$}from'./util.js';
 import{rows,timer,isSample,ui,setUi,onOtherTab}from'./store.js';
 import{start,listen,status}from'./sync.js';
-import{KINDS,NOKIND,areas,overdue,whereTitle,inView,LIVE}from'./model.js';
+import{KINDS,NOKIND,areas,overdue,whereTitle,inView,isLive}from'./model.js';
 import{ACT,CHG,INP,SUBMIT,DROP,icon,onRefresh,refresh,openMenu,closeMenu,openDialog,closeDialog,openTask,keyOf,tidyTime}from'./ui.js';
 import{projects,openProject}from'./pages/projects.js';
 import{project}from'./pages/project.js';
@@ -38,7 +38,7 @@ function drawSide(page,arg){
   const late=overdue().length,cur=page==='project'?'projects':page==='lists'?'lists/'+(arg||LISTPAGES[0][0]):page;
   const link=([k,l,i],n)=>html`<a class="navlink ${cur===k?'on':''}" href="#${k}" ${cur===k&&raw('aria-current="page"')}>${icon(i||k)}<span class="txt">${l}</span>${n}</a>`;
   const all=areas(),base=page==='kanban'?'kanban':'projects',on=v=>page===base&&arg===v;
-  const areaLink=a=>html`<a class="navlink ${a.parent?'subnav':''} ${on(a.id)?'on':''}" href="#${base}/${a.id}"><span class="dot" style="--c:${a.color}"></span><span class="txt">${a.title}</span><span class="n">${rows('projects').filter(inView(a.id)).filter(p=>LIVE.includes(p.status)).length||''}</span></a>`;
+  const areaLink=a=>html`<a class="navlink ${a.parent?'subnav':''} ${on(a.id)?'on':''}" href="#${base}/${a.id}"><span class="dot" style="--c:${a.color}"></span><span class="txt">${a.title}</span><span class="n">${rows('projects').filter(inView(a.id)).filter(isLive).length||''}</span></a>`;
   const lateMark=late>0&&html`<span class="n late" data-tip="Tarefas atrasadas">${late}</span>`;
   // A closed heading takes the highlight, and the overdue count, of what it hides.
   const group=(t,here,body,mark)=>{const open=!!ui.menu[t];return html`<button class="navgroup ${here&&!open?'on':''}" data-act="menuFold" data-v="${t}" aria-expanded="${open?'true':'false'}">${icon('down','chev '+(open?'':'shut'))}<span class="txt">${t}</span>${!open&&mark}</button>${open&&html`<div class="navitems">${body}</div>`}`};

@@ -18,6 +18,11 @@ FIELDS['projects.stage']=[['Near','Quase terminado','#5b2a86'],['Middle','Interm
 FIELDS['tasks.priority']=PRIO;
 // Whose turn it is to work on the project. Only 'Me' and unmarked projects wait in the user's own queue.
 FIELDS['projects.turn']=[['Me','Comigo','#153685'],['Coauthors','Com coautores','#7d5fb2'],['Journal','Com a revista','#5f6b85'],['','Sem marca','']];
+// Whether a project can be completed, or is something that repeats (a weekly meeting, a routine). Recurring projects are left out of every count and list by status.
+FIELDS['projects.nature']=[['','Com conclusão','#5f6b85'],['Recurring','Recorrente','#00748f']];
+export const recurring=p=>p.nature==='Recurring';
+/** The only statuses a recurring project can have: going on, suspended (holidays), or over for good. */
+export const RECSTATUS=['Active','On hold','Archived'];
 /** Types of week, in table weeks: the id is the date of the Monday. A week without a type is a normal one; the others are left out of the averages. */
 export const WEEKS=[['travel','Com viagem'],['rest','Descanso'],['intense','Intensa']];
 export const weekType=d=>WEEKS.find(o=>o[0]===(get('weeks',weekStart(d))||{}).type);
@@ -31,6 +36,8 @@ export const kindInfo=k=>KINDS.find(o=>o[0]===(k==='work'?'thinker':k))||NOKIND;
 export const TYPES=[['research','Pesquisa'],['book','Livro ou capítulo'],['other','Outro']];
 export const typeOf=p=>{const k=p.kind||'research';return TYPES.some(t=>t[0]===k)?k:'other'};
 export const HUES=['#1f6bc4','#c2540a','#0b7d68','#b03a78','#6a4ce2','#8a6400','#c22f5a','#33691e','#4b5264','#00748f'];
+/** The values a record can be given in a field. */
+export const choices=(key,r)=>key==='projects.status'&&recurring(r)?FIELDS[key].filter(o=>RECSTATUS.includes(o[0])):FIELDS[key];
 /** Unknown values (for example free-text priorities from the first planner) still show, in grey. */
 export const option=(key,v)=>FIELDS[key].find(o=>o[0]===(v||''))||[v,v||'Nenhuma',v?'#6d7485':''];
 export const hue=(c,i=0)=>/^#[0-9a-f]{6}$/i.test(c||'')?c:HUES[i%HUES.length];
@@ -87,9 +94,11 @@ export const entries=(from,to)=>rows('time').filter(e=>{const d=e.start.slice(0,
 export const minutes=es=>sum(es,len);
 export const planFor=d=>rows('plan_items').filter(p=>p.date===d).sort((a,b)=>(a.start||'99').localeCompare(b.start||'99')||(a.o||0)-(b.o||0));
 export const isOpen=t=>t.status!=='done';
-export const LIVE=['Active','Under review','Resubmit'];
+export const LIVE=['Active','Under review','Resubmit'],FINISHED=['Published','Archived'];
+/** Projects that can be completed and are under way. */
+export const isLive=p=>!recurring(p)&&LIVE.includes(p.status);
 /** Earliest of the project's own due date and its open tasks' due dates. */
-export const nextDue=p=>[...(['Published','Archived'].includes(p.status)?[]:[p.due]),...tasksOf(p.id).filter(isOpen).map(t=>t.due)].filter(Boolean).sort()[0]||'';
+export const nextDue=p=>[...(FINISHED.includes(p.status)?[]:[p.due]),...tasksOf(p.id).filter(isOpen).map(t=>t.due)].filter(Boolean).sort()[0]||'';
 export const BUCKETS=[['late','Atrasadas','#c22f5a'],['today','Hoje','#127a57'],['week','Esta semana','#1f6bc4'],['later','Mais tarde','#7a55e8'],['none','Sem data','#5f6b85']];
 export function bucket(t){const d=t.due,n=today();return!d?'none':d<n?'late':d===n?'today':d<=addDays(weekStart(n),6)?'week':'later'}
 /** Date given to a task that is added inside a bucket. */

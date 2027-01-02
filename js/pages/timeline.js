@@ -1,13 +1,13 @@
 // Timeline: projects as bars from start to due date, with task due dates as diamonds.
 import{html,today,addDays,addMonths,dayDiff,monthName,shortDay,byText}from'../util.js';
 import{rows,ui,setUi}from'../store.js';
-import{areas,areaOf,inScope,option,tasksOf,isOpen}from'../model.js';
+import{areas,areaOf,inScope,option,recurring,tasksOf,isOpen}from'../model.js';
 import{ACT,seg,icon,refresh}from'../ui.js';
 let shift=0;
 export function timeline(){
   const n=+ui.span,from=addMonths(today(),shift-Math.floor(n/3)),to=addMonths(from,n),W=dayDiff(from,to),x=d=>dayDiff(from,d)/W*100;
   const months=Array.from({length:n},(_,i)=>addMonths(from,i)),now=x(today());
-  const ps=rows('projects').filter(p=>p.status!=='Archived'),dated=ps.filter(p=>p.start||p.due),undated=ps.filter(p=>!p.start&&!p.due).sort(byText(p=>p.title));
+  const ps=rows('projects').filter(p=>p.status!=='Archived'),dated=ps.filter(p=>p.start||p.due),undated=ps.filter(p=>!recurring(p)&&!p.start&&!p.due).sort(byText(p=>p.title));
   const grid=lab=>html`${months.map(m=>html`<div class="m" style="left:${x(m)}%">${lab&&monthName(m)}</div>`)}${now>=0&&now<=100&&html`<div class="tl" style="left:${now}%"></div>`}`;
   const row=p=>{const s=p.start||addDays(p.due,-7),e=p.due||addDays(p.start,30),l=Math.max(0,x(s)),r=Math.min(100,x(addDays(e,1))),o=option('projects.status',p.status);
     return html`<div class="grow-g"><div class="gname"><a href="#project/${p.id}">${p.title}</a></div><div class="gtrack">${grid()}${r>l&&html`<a class="gbar" href="#project/${p.id}" style="left:${l}%;width:${r-l}%;--c:${o[2]}" data-tip="${p.title}\n${p.start?shortDay(p.start):'Sem início'} a ${p.due?shortDay(p.due):'sem prazo'}\n${o[1]}">${o[1]}</a>`}
