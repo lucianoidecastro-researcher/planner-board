@@ -205,3 +205,25 @@ a.stat:hover{border-color:var(--acc)}
   dialog .thinkh{font-size:22px}dialog textarea{font-size:18px!important}dialog .dfoot .btn{min-height:46px;font-size:16px}
   .thought{flex-wrap:wrap;font-size:16px}.thought .t{order:3;flex:1 1 100%}.thought .btn{margin-left:auto}
 }
+
+/* Prioridades */
+.prline{flex-wrap:wrap;align-items:center}
+.prline .t{flex:1 1 300px;min-width:0}
+.prpick{display:flex;flex-wrap:wrap;gap:8px}
+.prgrid{display:grid;grid-template-columns:112px repeat(3,minmax(0,1fr));gap:10px}
+.prtop{font-weight:600;text-align:center;padding:4px}
+.prside{font-weight:600;color:#fff;background:var(--c);border-radius:var(--r);padding:12px 10px;display:flex;align-items:center}
+.prcell{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:var(--r);padding:8px;min-height:120px;display:flex;flex-direction:column;gap:8px}
+.prcell.over{border-color:var(--acc);background:var(--acc-soft)}
+.prcell header{display:flex;justify-content:flex-end;gap:8px}
+.prname{display:none;font-weight:600}
+.prcard{display:flex;justify-content:space-between;align-items:flex-start;gap:4px}
+@media(max-width:760px){
+  .prgrid{grid-template-columns:minmax(0,1fr)}
+  .prcorner,.prtop,.prside{display:none}
+  .prcell{min-height:0}
+  .prcell header{justify-content:space-between}
+  .prname{display:inline}
+  .prpick .seg{width:100%}
+  .prpick .seg button{flex:1;padding-inline:4px}
+}

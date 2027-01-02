@@ -11,7 +11,11 @@ export const FIELDS={
   'submissions.status':[['Unknown','Sem informação','#6d7485'],['Planned','Planejada','#5f6b85'],['Submitted','Enviada','#7a55e8'],['Under review','Em avaliação','#1f6bc4'],['Revise & resubmit','Revisar e reenviar','#b45a00'],['Accepted','Aceita','#127a57'],['Rejected','Rejeitada','#c22f5a'],['Withdrawn','Retirada','#4b5264']],
 };
 const PRIO=[['High','Alta','#b3261e'],['Medium','Média','#4a5bd0'],['Low','Baixa','#2b7a94'],['','Nenhuma','']];
-FIELDS['projects.priority']=PRIO;FIELDS['tasks.priority']=PRIO;
+FIELDS['projects.priority']=PRIO;
+// The two marks of the page Prioridades. Never told apart by green against red.
+FIELDS['projects.value']=[['High','Alto potencial','#153685'],['Medium','Médio potencial','#3f63c8'],['Technical','Mais técnico','#5f6b85'],['','Nenhuma','']];
+FIELDS['projects.stage']=[['Near','Quase terminado','#5b2a86'],['Middle','Intermediário','#7d5fb2'],['Far','Muito a fazer','#5f6b85'],['','Nenhuma','']];
+FIELDS['tasks.priority']=PRIO;
 /** Kinds are the fixed top level: kind > area > sub-area > project. A sub-area is an area with a parent_id; on screen it is called Tema. */
 // On screen a kind is called Vida. The stored words (first in each row) stay as they were, so no record had to change.
 export const KINDS=[['spiritual','Elevada','#6a4ce2'],['physical','Física','#127a57'],['social','Interpessoal','#b03a78'],['thinker','Intelectual','#1f6bc4'],['public','Pública','#b45a00']];

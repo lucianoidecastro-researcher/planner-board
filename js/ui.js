@@ -39,7 +39,7 @@ export const icon=(n,cls='')=>raw('<svg class="'+cls+'" viewBox="0 0 24 24" fill
 /* ---- small pieces ---- */
 /** Full-width coloured cell; a click opens the list of values. */
 export const cell=(t,r,f)=>{const o=option(t+'.'+f,r[f]);
-  return html`<button class="fill ${o[2]?'':'none'}" style="--c:${o[2]}" data-act="pick" data-t="${t}" data-id="${r.id}" data-f="${f}" aria-haspopup="menu" aria-label="${{status:'Situação',priority:'Prioridade'}[f]||f}: ${o[1]}. Mudar">${o[2]?o[1]:'–'}</button>`};
+  return html`<button class="fill ${o[2]?'':'none'}" style="--c:${o[2]}" data-act="pick" data-t="${t}" data-id="${r.id}" data-f="${f}" aria-haspopup="menu" aria-label="${{status:'Situação',priority:'Prioridade',value:'Relevância',stage:'Completude'}[f]||f}: ${o[1]}. Mudar">${o[2]?o[1]:'–'}</button>`};
 export const tag=(t,r,f,edit)=>{const o=option(t+'.'+f,r[f]),b=html`class="tag ${o[2]?'':'none'}" style="--c:${o[2]}"`;
   return edit?html`<button ${b} data-act="pick" data-t="${t}" data-id="${r.id}" data-f="${f}" aria-haspopup="menu">${o[1]}</button>`:html`<span ${b}>${o[1]}</span>`};
 export const opts=(list,val,blank)=>html`${blank!=null&&html`<option value="">${blank}</option>`}${list.map(o=>html`<option value="${o[0]}" ${o[0]===val&&raw('selected')}>${o[1]}</option>`)}`;

@@ -14,14 +14,19 @@ export function projects(areaId='',only='',board=false){
     .map(p=>({...p,_due:nextDue(p),_h:H[p.id]||0}));
   list.sort(ui.sort==='due'?(a,b)=>(a._due||'9').localeCompare(b._due||'9'):ui.sort==='hours'?(a,b)=>b._h-a._h:byText(p=>p.title));
   return html`<div class="head"><h1>${area?areaName(area):kind?kind[1]:board?'Kanban':'Projetos'}</h1><span class="sub">${list.length===all.length?plural(all.length,'projeto'):list.length+' de '+all.length}</span><span class="sp"></span><nav class="seg" aria-label="Modo de ver">${[['','Tabela'],['1','Lista']].map(([v,l])=>html`<button class="${!board&&!!v===!!ui.plist?'on':''}" data-act="pView" data-v="${v}" data-to="${'projects'+here}">${l}</button>`)}<a class="${board?'on':''}" href="#${'kanban'+here}">Kanban</a></nav></div>
-  ${subs.length>0&&html`<div class="chips" style="margin-bottom:14px">${[[top.id,'','Todos',inTop.length],...subs.map(s=>[s.id,'',s.title,inTop.filter(inView(s.id)).length]),[top.id,'none','Sem tema',inTop.filter(p=>seatIn(top.id)(p)===top.id).length]].map(([id,o,l,n])=>html`<a class="areachip ${id===areaId&&only===o?'on':''}" style="--c:${top.color}" href="#${base}/${id}${o&&'/'+o}">${l} <span class="mut num">${n}</span></a>`)}</div>`}
-  <div class="tools"><select data-chg="pArea" aria-label="Área">${areaOpts(areaId,'Todas as áreas',true)}</select>${(area||kind)&&(guests||ui.mainOnly)&&html`<select data-chg="pSet" data-f="mainOnly" aria-label="Áreas secundárias">${opts([['','Principal e secundárias'],['1','Só a área principal']],ui.mainOnly)}</select>`}<input id="pq" class="grow" type="search" data-inp="pSearch" placeholder="Buscar projetos" aria-label="Buscar projetos" value="${ui.q}">
+  <div class="tools">${places(every,kind||(top&&kindInfo(top.kind)),top,subs,areaId,only,inTop)}${(area||kind)&&(guests||ui.mainOnly)&&html`<select data-chg="pSet" data-f="mainOnly" aria-label="Áreas secundárias">${opts([['','Principal e secundárias'],['1','Só a área principal']],ui.mainOnly)}</select>`}<input id="pq" class="grow" type="search" data-inp="pSearch" placeholder="Buscar projetos" aria-label="Buscar projetos" value="${ui.q}">
    <select data-chg="pSet" data-f="fs" aria-label="Filtrar por situação">${opts([['_open','Todos menos os concluídos'],['_live','Em andamento'],...FIELDS['projects.status']],ui.fs,'Todas as situações')}</select>
    <select data-chg="pSet" data-f="fp" aria-label="Filtrar por coautor">${opts(rows('people').sort(byText(p=>p.name)).map(p=>[p.id,p.name]),ui.fp,'Todos os coautores')}</select>
    ${!board&&html`<select data-chg="pSet" data-f="group" aria-label="Agrupar por">${opts([['area','Agrupar por área'],['status','Agrupar por situação'],['kind','Agrupar por Vida']],ui.group)}</select>`}${!board&&ui.plist&&html`<select data-chg="pSet" data-f="sort" aria-label="Ordenar por">${opts([['','Ordenar por título'],['due','Ordenar por prazo'],['hours','Ordenar por horas']],ui.sort)}</select>`}${board&&html`<select data-chg="pSet" data-f="kgroup" aria-label="Quadros">${opts([['kind','Um quadro por Vida'],['area','Um quadro por área'],['','Um quadro só']],ui.kgroup)}</select>`}
    ${(ui.q||ui.fs||ui.fp)&&html`<button class="btn ghost" data-act="pClear">Limpar filtros</button>`}${top&&html`<a class="btn" href="#areas/${top.id}">Organizar em temas</a>`}</div>
   ${board?boards(list,area,only,kind):table(list,area,all.length,only,kind)}`}
 
+/** The three filters of place: Vida, then area, then tema, which shows only when the area has some. Each value is the address of that view. */
+export function places(every,kind,top,subs,areaId,only,inTop){
+  const tops=every.filter(a=>!a.parent),pair=a=>[a.id,a.title],sel=(l,o)=>html`<select data-chg="pArea" aria-label="${l}">${o}</select>`,of=k=>tops.filter(a=>kindInfo(a.kind)[0]===k[0]);
+  return html`${sel('Vida',opts([...KINDS,...(of(NOKIND).length?[NOKIND]:[])].map(k=>['k-'+k[0],k[1]]),kind?'k-'+kind[0]:'','Todas as Vidas'))}
+   ${sel('Área',kind?opts([['k-'+kind[0],'Todas as áreas'],...of(kind).map(pair)],top?top.id:'k-'+kind[0]):html`<option value="">Todas as áreas</option>${[...KINDS,NOKIND].map(k=>of(k).length>0&&html`<optgroup label="${k[1]}">${opts(of(k).map(pair),'')}</optgroup>`)}`)}
+   ${subs.length>0&&sel('Tema',opts([[top.id,'Todos os temas ('+inTop.length+')'],...subs.map(s=>[s.id,s.title+' ('+inTop.filter(inView(s.id)).length+')']),[top.id+'/none','Sem tema ('+inTop.filter(p=>seatIn(top.id)(p)===top.id).length+')']],areaId+(only&&'/'+only)))}`}
 function groups(list,area,only,kind){
   if(ui.group==='status')return FIELDS['projects.status'].map(o=>({key:o[0],title:o[1],color:o[2],f:'status',ps:list.filter(p=>p.status===o[0])})).filter(g=>g.ps.length);
   if(ui.group==='kind')return kindGroups(list);
@@ -74,7 +79,7 @@ ACT.pDone=()=>{setUi({kdone:!ui.kdone});refresh()};
 ACT.pSort=el=>{setUi({sort:ui.sort===el.dataset.v?'':el.dataset.v});refresh()};
 ACT.pClear=()=>{setUi({q:'',fs:'',fp:''});refresh()};
 CHG.pSet=el=>{setUi({[el.dataset.f]:el.value});refresh()};
-CHG.pArea=el=>{location.hash=(location.hash.startsWith('#kanban')?'kanban':'projects')+(el.value&&'/'+el.value)};
+CHG.pArea=el=>{const at=['kanban','priority'].find(k=>location.hash.startsWith('#'+k))||'projects',to=el.value||(at==='priority'?'all':'');location.hash=at+(to&&'/'+to)};
 INP.pSearch=el=>{setUi({q:el.value});refresh()};
 DROP.pstatus=(t,id,v)=>{const[st,to]=v.split('|'),p=get('projects',id);if(!p)return;setField('projects',id,'status',st);
   if(to==null||(to?inScope(to)(p):!areaOf(p)))return;const was=p.area_id,title=areas().find(a=>a.id===to);
