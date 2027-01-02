@@ -13,6 +13,7 @@ import{daylog,compare}from'./pages/day.js';
 import{log}from'./pages/log.js';
 import{penseiPage}from'./pages/pensei.js';
 import{docsPage}from'./pages/docs.js';
+import{guessPage}from'./pages/guess.js';
 import{areasPage}from'./pages/areas.js';
 import{week}from'./pages/week.js';
 import{dashboard}from'./pages/dashboard.js';
@@ -22,12 +23,12 @@ import{lists,LISTPAGES}from'./pages/lists.js';
 import{settings}from'./pages/settings.js';
 
 /* To add a page: write js/pages/<name>.js, import it above, add it to PAGES and to MENU. */
-const PAGES={docs:docsPage,today:todayPage,daylog,compare,log,pensei:penseiPage,areas:areasPage,week,tasks,wtasks:tasks,projects,kanban:(a,o)=>projects(a,o,true),project,timeline,dashboard,dday:dayBoard,dweek:weekBoard,dmonth:monthBoard,time,lists,settings};
+const PAGES={docs:docsPage,guess:guessPage,today:todayPage,daylog,compare,log,pensei:penseiPage,areas:areasPage,week,tasks,wtasks:tasks,projects,kanban:(a,o)=>projects(a,o,true),project,timeline,dashboard,dday:dayBoard,dweek:weekBoard,dmonth:monthBoard,time,lists,settings};
 /* The menu, by time horizon: [address, name, icon if it differs from the address]. My tasks is in two of them. */
 const MENU=[['Dia',[['dday','Painel do dia','dashboard'],['log','Registrar tempo'],['pensei','Pensei'],['today','Planejar o dia'],['daylog','Registro do dia'],['compare','Plano e registro'],['tasks','Minhas tarefas'],['time','Histórico']]],
   ['Semana',[['dweek','Painel da semana','dashboard'],['week','Planejar a semana'],['wtasks','Minhas tarefas','tasks']]],
   ['Mês',[['dmonth','Painel do mês','dashboard']]],
-  ['Longo prazo',[['dashboard','Painel geral'],['projects','Projetos'],['kanban','Kanban'],['timeline','Linha do tempo'],['docs','Documentos'],['areas','Áreas']]],
+  ['Longo prazo',[['dashboard','Painel geral'],['projects','Projetos'],['kanban','Kanban'],['timeline','Linha do tempo'],['docs','Documentos'],['guess','Sugestões','pensei'],['areas','Áreas']]],
   ['Listas',LISTPAGES.map(([k,l])=>['lists/'+k,l,k])]];
 const PHONE=[['log','Registrar'],['today','Dia'],['week','Semana'],['projects','Projetos']];
 const route=()=>{const[p,...a]=location.hash.slice(1).split('/').map(decodeURIComponent);return PAGES[p]?[p,...a]:[innerWidth<=760?'log':'today']};

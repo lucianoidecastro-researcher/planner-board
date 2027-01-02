@@ -34,6 +34,6 @@ export function sample(){
   for(let n=0,k=0;n<24;n++){const day=d(-n);if(n&&[0,6].includes(new Date(day+'T00:00').getDay()))continue;
     D[k++%5].forEach((e,i)=>{const s=Math.round(e[3]*60),t=e[4]+(n*7+i*5)%25;time.push({id:'sm'+n+'_'+i,u:0,start:day+'T'+at(s),end:day+'T'+at(s+t),project_id:e[0]?'sj'+e[0]:'',task_id:'',activity_id:'t'+two(e[1]),attention:[4,3,5,2,'',1][(n+i)%6],description:e[2]})})}
   const thoughts=[['ideia','10:20','Use the seminar data for a teaching example'],['afazer','11:05','Book the room for Thursday'],['meta','15:40','']].map(([kind,t,text],i)=>({id:'sh'+(i+1),u:0,at:d(-1)+'T'+t,kind,text}));
-  const documents=[['Commuting_paper',-12,['Work']],['Commuting-slides',-90,['Work','Talks']],['Old notes on deflators',-400,[]],['Beamer template',-700,[]],['Ideas_for_teaching',-30,['Talks']]].map(([title,n,tags],i)=>({id:String(i+1).repeat(24),u:0,title,at:d(n),tags}));
+  const documents=[['Commuting_paper',-12,['Work']],['Commuting-slides',-90,['Work','Talks']],['Old notes on deflators',-400,[]],['Beamer template',-700,[]],['Ideas_for_teaching',-30,['Talks']]].map(([title,n,tags],i)=>({id:String(i+1).repeat(24),u:0,title,at:d(n),tags,...[{guess:{project_id:'sj1',note:'',sure:1}},{guess:{project_id:'sj1',note:'Apresentação',sure:0}},{},{guess:{project_id:'sj90',title:'Teaching ideas',area_id:'sa4',note:'',sure:0}},{guess:{project_id:'sj90',title:'Teaching ideas',area_id:'sa4',note:'',sure:0}}][i]}));
   return{areas,activity_types,projects,people,project_people,outlets,hosts,submissions,tasks,plan_items,time,thoughts,documents};
 }

@@ -121,10 +121,13 @@ def _check_docs(t, r):
         raise ValueError(f'{t} {r["id"]}: docs is not a list of different documents with Overleaf codes')
 
 
-def _check_document(t, r):
+def _check_document(t, r, ids):
     if t == 'documents' and (not re.fullmatch('[0-9a-f]{24}', r['id']) or not isinstance(r.get('title'), str) or not isinstance(r.get('tags', []), list)
                              or not re.fullmatch(DAY, str(r.get('at') or '2000-01-01'))):
         raise ValueError(f'{t} {r["id"]}: needs an Overleaf code as id, a title, and at as a date')
+    g = r.get('guess') if t == 'documents' else None
+    if g and not (isinstance(g, dict) and isinstance(g.get('project_id'), str) and (g['project_id'] in ids['projects'] or g.get('title') and g.get('area_id') in ids['areas'])):
+        raise ValueError(f'{t} {r["id"]}: guess needs a project that exists, or a title and an area for a new one')
 
 
 def apply(changes):
@@ -150,7 +153,7 @@ def apply(changes):
                 _check(t, r, ids)
                 _check_also(t, r, ids)
                 _check_docs(t, r)
-                _check_document(t, r)
+                _check_document(t, r, ids)
         _backup('before-' + datetime.datetime.now().strftime('%Y-%m-%d-%H%M%S-%f'))
         _write(FILE, data)
     return [(t, r['id']) for t, r in touched]
