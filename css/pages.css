@@ -227,3 +227,11 @@ a.stat:hover{border-color:var(--acc)}
   .prpick .seg{width:100%}
   .prpick .seg button{flex:1;padding-inline:4px}
 }
+.qn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--track);display:grid;place-items:center;font-weight:600}
+.prline .t{flex-basis:260px}
+.qask{display:flex;align-items:center;gap:6px}
+.weekpick{width:auto}
+.prline .dbtn{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn:disabled{opacity:.4;cursor:default}
+.prline .addline select,.addline select.grow{max-width:none}
+@media(max-width:760px){.item.prline .tag{display:inline-flex;min-height:30px;padding:4px 10px}}

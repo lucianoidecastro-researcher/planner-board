@@ -16,6 +16,11 @@ FIELDS['projects.priority']=PRIO;
 FIELDS['projects.value']=[['High','Alto potencial','#153685'],['Medium','Médio potencial','#3f63c8'],['Technical','Mais técnico','#5f6b85'],['','Nenhuma','']];
 FIELDS['projects.stage']=[['Near','Quase terminado','#5b2a86'],['Middle','Intermediário','#7d5fb2'],['Far','Muito a fazer','#5f6b85'],['','Nenhuma','']];
 FIELDS['tasks.priority']=PRIO;
+// Whose turn it is to work on the project. Only 'Me' and unmarked projects wait in the user's own queue.
+FIELDS['projects.turn']=[['Me','Comigo','#153685'],['Coauthors','Com coautores','#7d5fb2'],['Journal','Com a revista','#5f6b85'],['','Sem marca','']];
+/** Types of week, in table weeks: the id is the date of the Monday. A week without a type is a normal one; the others are left out of the averages. */
+export const WEEKS=[['travel','Com viagem'],['rest','Descanso'],['intense','Intensa']];
+export const weekType=d=>WEEKS.find(o=>o[0]===(get('weeks',weekStart(d))||{}).type);
 /** Kinds are the fixed top level: kind > area > sub-area > project. A sub-area is an area with a parent_id; on screen it is called Tema. */
 // On screen a kind is called Vida. The stored words (first in each row) stay as they were, so no record had to change.
 export const KINDS=[['spiritual','Elevada','#6a4ce2'],['physical','Física','#127a57'],['social','Interpessoal','#b03a78'],['thinker','Intelectual','#1f6bc4'],['public','Pública','#b45a00']];

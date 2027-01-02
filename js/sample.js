@@ -1,5 +1,5 @@
 // Made-up data shown on first run, dated around today. Nothing here is real.
-import{today,addDays}from'./util.js';
+import{today,addDays,weekStart}from'./util.js';
 export function sample(){
   const T=today(),d=n=>addDays(T,n),mk=(p,list,f)=>list.map((r,i)=>({id:p+(i+1),u:0,...f(r,i)}));
   const areas=mk('sa',[['Labour economics','#1f6bc4','thinker'],['Methods','#0b7d68','thinker'],['Books','#b03a78','thinker'],['Teaching & service','#8a6400','public'],['Sleep & rest','#4b5264','physical'],['Food','#33691e','physical'],['Exercise','#c2540a','physical'],['Family','#c22f5a','social'],['Friends','#6a4ce2','social'],['Meditation','#00748f','spiritual'],
@@ -11,7 +11,7 @@ export function sample(){
   const P=[['Commuting costs and job search',1,'Active','High',-70,40,'research'],['Night shifts and family time',1,'Under review','Medium',-200,-20,'research'],['Regional wage gaps revisited',1,'Resubmit','High',-240,18,'research'],['Remote work and small towns',1,'Idea','','','','research'],
     ['Robust intervals for small samples',2,'Active','High',-45,75,'research'],['A faster bootstrap for panels',2,'Active','Medium',-120,55,'research'],['Notes on missing data',2,'Published','Low',-330,-60,'research'],['Simulation toolkit',2,'Backlog','Low',30,140,'research'],
     ['Handbook chapter on inequality',3,'Active','Medium',-30,95,'book'],['Statistics for curious readers',3,'On hold','Low',-160,210,'book'],['Spring course redesign',4,'Active','Medium',-14,24,'admin'],['Seminar series',4,'Backlog','',10,120,'admin']];
-  const projects=mk('sj',P,(r,i)=>({title:r[0],area_id:'sa'+([11,12,12,11,13,13,0,14][i]||r[1]),status:r[2],priority:r[3],start:r[4]===''?'':d(r[4]),due:r[5]===''?'':d(r[5]),kind:r[6],folder:'',overleaf:'',github:'',notes:'',value:['High','High','Medium','Technical'][i]||'',stage:['Middle','Near','Far','Near','Middle'][i]||''}));
+  const projects=mk('sj',P,(r,i)=>({title:r[0],area_id:'sa'+([11,12,12,11,13,13,0,14][i]||r[1]),status:r[2],priority:r[3],start:r[4]===''?'':d(r[4]),due:r[5]===''?'':d(r[5]),kind:r[6],folder:'',overleaf:'',github:'',notes:'',queue:[1,0,2,3][i]||0,turn:['Me','Journal','Me','','Coauthors'][i]||'',ask:i===4?d(5):'',value:['High','High','Medium','Technical'][i]||'',stage:['Middle','Near','Far','Near','Middle'][i]||''}));
   projects[4].also_ids=['sa12'];
   projects[0].notes='Main question: how much do longer commutes reduce the number of applications?\n\nNext: settle the sample period before the robustness section.';
   const project_people=mk('sx',[[1,1],[1,2],[2,1],[3,3],[3,1],[5,4],[6,4],[6,5],[7,5],[9,3],[9,2],[9,4]],r=>({project_id:'sj'+r[0],person_id:'sp'+r[1]}));
@@ -35,5 +35,6 @@ export function sample(){
     D[k++%5].forEach((e,i)=>{const s=Math.round(e[3]*60),t=e[4]+(n*7+i*5)%25;time.push({id:'sm'+n+'_'+i,u:0,start:day+'T'+at(s),end:day+'T'+at(s+t),project_id:e[0]?'sj'+e[0]:'',task_id:'',activity_id:'t'+two(e[1]),attention:[4,3,5,2,'',1][(n+i)%6],description:e[2]})})}
   const thoughts=[['ideia','10:20','Use the seminar data for a teaching example'],['afazer','11:05','Book the room for Thursday'],['meta','15:40','']].map(([kind,t,text],i)=>({id:'sh'+(i+1),u:0,at:d(-1)+'T'+t,kind,text}));
   const documents=[['Commuting_paper',-12,['Work']],['Commuting-slides',-90,['Work','Talks']],['Old notes on deflators',-400,[]],['Beamer template',-700,[]],['Ideas_for_teaching',-30,['Talks']]].map(([title,n,tags],i)=>({id:String(i+1).repeat(24),u:0,title,at:d(n),tags,...[{guess:{project_id:'sj1',note:'',sure:1}},{guess:{project_id:'sj1',note:'Apresentação',sure:0}},{},{guess:{project_id:'sj90',title:'Teaching ideas',area_id:'sa4',note:'',sure:0}},{guess:{project_id:'sj90',title:'Teaching ideas',area_id:'sa4',note:'',sure:0}}][i]}));
-  return{areas,activity_types,projects,people,project_people,outlets,hosts,submissions,tasks,plan_items,time,thoughts,documents};
+  const weeks=[{id:weekStart(d(-14)),u:0,type:'travel'}];
+  return{areas,activity_types,projects,people,project_people,outlets,hosts,submissions,tasks,plan_items,time,thoughts,documents,weeks};
 }

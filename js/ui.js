@@ -1,7 +1,7 @@
 // Shared interface pieces: icons, coloured cells, menus, dialogs, and the task table used on several pages.
 import{html,raw,$,today,shortDay,hm,sum,plural,byText,uid,dstr,tstr,time24}from'./util.js';
 import{rows,get,put,patch,remove,setTimer,timer,ui,setUi}from'./store.js';
-import{FIELDS,option,HUES,KINDS,NOKIND,areas,areaOf,projColor,projTitle,isOpen,LIVE,LEVELS,planFor,whereKey,whereTitle,otherId}from'./model.js';
+import{FIELDS,option,HUES,KINDS,NOKIND,WEEKS,weekType,areas,areaOf,projColor,projTitle,isOpen,LIVE,LEVELS,planFor,whereKey,whereTitle,otherId}from'./model.js';
 
 /* ---- registries: pages add their handlers here; app.js calls them ----
    data-act = click, data-chg = change, data-inp = typing, data-submit = form, data-drop = drop target */
@@ -39,7 +39,7 @@ export const icon=(n,cls='')=>raw('<svg class="'+cls+'" viewBox="0 0 24 24" fill
 /* ---- small pieces ---- */
 /** Full-width coloured cell; a click opens the list of values. */
 export const cell=(t,r,f)=>{const o=option(t+'.'+f,r[f]);
-  return html`<button class="fill ${o[2]?'':'none'}" style="--c:${o[2]}" data-act="pick" data-t="${t}" data-id="${r.id}" data-f="${f}" aria-haspopup="menu" aria-label="${{status:'Situação',priority:'Prioridade',value:'Relevância',stage:'Completude'}[f]||f}: ${o[1]}. Mudar">${o[2]?o[1]:'–'}</button>`};
+  return html`<button class="fill ${o[2]?'':'none'}" style="--c:${o[2]}" data-act="pick" data-t="${t}" data-id="${r.id}" data-f="${f}" aria-haspopup="menu" aria-label="${{status:'Situação',priority:'Prioridade',value:'Relevância',stage:'Completude',turn:'De quem é a vez'}[f]||f}: ${o[1]}. Mudar">${o[2]?o[1]:'–'}</button>`};
 export const tag=(t,r,f,edit)=>{const o=option(t+'.'+f,r[f]),b=html`class="tag ${o[2]?'':'none'}" style="--c:${o[2]}"`;
   return edit?html`<button ${b} data-act="pick" data-t="${t}" data-id="${r.id}" data-f="${f}" aria-haspopup="menu" aria-label="${o[1]}. Mudar">${o[1]}</button>`:html`<span ${b}>${o[1]}</span>`};
 export const opts=(list,val,blank)=>html`${blank!=null&&html`<option value="">${blank}</option>`}${list.map(o=>html`<option value="${o[0]}" ${o[0]===val&&raw('selected')}>${o[1]}</option>`)}`;
@@ -62,6 +62,10 @@ export const progress=ts=>{const d=ts.filter(t=>!isOpen(t)).length;
   return ts.length?html`<div class="prog" data-tip="${d} de ${ts.length} tarefas feitas"><div class="trk"><i style="width:${d/ts.length*100}%"></i></div><span class="num sm">${d}/${ts.length}</span></div>`:html`<span class="mut">–</span>`};
 export const groupHead=(key,title,n,color)=>html`<div class="ghead"><button data-act="shut" data-id="${key}" aria-expanded="${ui.shut[key]?'false':'true'}">${icon('down','chev '+(ui.shut[key]?'shut':''))}<span class="dot" style="--c:${color}"></span>${title}</button><span class="mut">${n}</span></div>`;
 ACT.shut=el=>{setUi({shut:{...ui.shut,[el.dataset.id]:!ui.shut[el.dataset.id]}});refresh()};
+
+/** Chooses the type of the week that holds a date. */
+export const weekPick=w=>html`<select class="weekpick" data-chg="weekType" data-id="${w}" aria-label="Tipo de semana">${opts(WEEKS,(weekType(w)||[''])[0],'Semana normal')}</select>`;
+CHG.weekType=el=>{put('weeks',{...(get('weeks',el.dataset.id)||{}),id:el.dataset.id,type:el.value});refresh()};
 
 /* ---- popup menu ---- */
 export const keyOf=el=>el&&(el.id?'#'+CSS.escape(el.id):['act','t','id','f','v','submit'].filter(k=>el.dataset&&el.dataset[k]!=null).map(k=>'[data-'+k+'="'+CSS.escape(el.dataset[k])+'"]').join(''));

@@ -13,7 +13,7 @@ from pathlib import Path
 FOLDER = Path(os.environ.get('PLANNER_FOLDER', '~/PlannerPrivate')).expanduser()
 FILE, BACKUPS = FOLDER / 'planner.json', FOLDER / 'backups'
 TABLES = ['areas', 'activity_types', 'projects', 'people', 'project_people', 'outlets', 'hosts',
-          'submissions', 'tasks', 'plan_items', 'time', 'thoughts', 'documents']
+          'submissions', 'tasks', 'plan_items', 'time', 'thoughts', 'documents', 'weeks']
 THOUGHTS = ('meta', 'afazer', 'ideia')
 REFS = {'area_id': 'areas', 'parent_id': 'areas', 'project_id': 'projects', 'person_id': 'people',
         'outlet_id': 'outlets', 'task_id': 'tasks', 'activity_id': 'activity_types'}
@@ -101,7 +101,7 @@ def _check(t, r, ids):
     if t == 'thoughts' and (r.get('kind') not in THOUGHTS or not re.fullmatch(STAMP, str(r.get('at') or ''))):
         raise ValueError(f'{t} {r["id"]}: needs at (date and time) and kind, one of {THOUGHTS}')
     rules = {'time': {'start': STAMP, 'end': STAMP}, 'plan_items': {'date': DAY, 'start': CLOCK, 'end': CLOCK},
-             'tasks': {'due': DAY}, 'projects': {'start': DAY, 'due': DAY}, 'submissions': {'submitted': DAY}}
+             'tasks': {'due': DAY}, 'projects': {'start': DAY, 'due': DAY, 'ask': DAY}, 'submissions': {'submitted': DAY}}
     for f, rule in rules.get(t, {}).items():
         v = r.get(f)
         if (v or (t == 'time') or (t == 'plan_items' and f == 'date')) and not re.fullmatch(rule, str(v or '')):
@@ -130,6 +130,13 @@ def _check_document(t, r, ids):
         raise ValueError(f'{t} {r["id"]}: guess needs a project that exists, or a title and an area for a new one')
 
 
+def _check_week(t, r):
+    if t == 'projects' and r.get('turn') not in (None, '', 'Me', 'Coauthors', 'Journal'):
+        raise ValueError(f'{t} {r["id"]}: turn {r["turn"]!r} is not valid')
+    if t == 'weeks' and (not re.fullmatch(DAY, r['id']) or datetime.date.fromisoformat(r['id']).weekday() or r.get('type') not in ('', 'travel', 'rest', 'intense')):
+        raise ValueError(f'{t} {r["id"]}: needs the date of a Monday as id, and a known type')
+
+
 def apply(changes):
     """Applies all changes or, if any is wrong, none."""
     with locked():
@@ -154,6 +161,7 @@ def apply(changes):
                 _check_also(t, r, ids)
                 _check_docs(t, r)
                 _check_document(t, r, ids)
+                _check_week(t, r)
         _backup('before-' + datetime.datetime.now().strftime('%Y-%m-%d-%H%M%S-%f'))
         _write(FILE, data)
     return [(t, r['id']) for t, r in touched]
