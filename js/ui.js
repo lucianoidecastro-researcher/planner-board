@@ -41,7 +41,7 @@ export const icon=(n,cls='')=>raw('<svg class="'+cls+'" viewBox="0 0 24 24" fill
 export const cell=(t,r,f)=>{const o=option(t+'.'+f,r[f]);
   return html`<button class="fill ${o[2]?'':'none'}" style="--c:${o[2]}" data-act="pick" data-t="${t}" data-id="${r.id}" data-f="${f}" aria-haspopup="menu" aria-label="${{status:'Situação',priority:'Prioridade',value:'Relevância',stage:'Completude'}[f]||f}: ${o[1]}. Mudar">${o[2]?o[1]:'–'}</button>`};
 export const tag=(t,r,f,edit)=>{const o=option(t+'.'+f,r[f]),b=html`class="tag ${o[2]?'':'none'}" style="--c:${o[2]}"`;
-  return edit?html`<button ${b} data-act="pick" data-t="${t}" data-id="${r.id}" data-f="${f}" aria-haspopup="menu">${o[1]}</button>`:html`<span ${b}>${o[1]}</span>`};
+  return edit?html`<button ${b} data-act="pick" data-t="${t}" data-id="${r.id}" data-f="${f}" aria-haspopup="menu" aria-label="${o[1]}. Mudar">${o[1]}</button>`:html`<span ${b}>${o[1]}</span>`};
 export const opts=(list,val,blank)=>html`${blank!=null&&html`<option value="">${blank}</option>`}${list.map(o=>html`<option value="${o[0]}" ${o[0]===val&&raw('selected')}>${o[1]}</option>`)}`;
 export const projOpts=(val,blank='Sem projeto')=>{const ps=rows('projects').sort(byText(p=>p.title)),m=p=>[p.id,p.title],live=p=>LIVE.includes(p.status);
   return html`<option value="">${blank}</option><optgroup label="Em andamento">${opts(ps.filter(live).map(m),val)}</optgroup><optgroup label="Outros">${opts(ps.filter(p=>!live(p)).map(m),val)}</optgroup>`};
@@ -77,7 +77,9 @@ export function openMenu(anchor,content,min=180){
 export function closeMenu(back){const m=$('#menu');if(m.hidden)return;m.hidden=true;if(back&&menuFrom){const e=$(menuFrom);if(e)e.focus()}}
 ACT.pick=el=>{const{t,id,f}=el.dataset,r=get(t,id);if(!r)return;
   openMenu(el,html`${FIELDS[t+'.'+f].map(o=>html`<button role="menuitemradio" aria-checked="${o[0]===(r[f]||'')?'true':'false'}" class="fill ${o[2]?'':'none'}" style="--c:${o[2]}" data-act="picked" data-t="${t}" data-id="${id}" data-f="${f}" data-v="${o[0]}">${o[1]}</button>`)}`)};
-ACT.picked=el=>{const{t,id,f,v}=el.dataset;setField(t,id,f,v);closeMenu(true);refresh()};
+ACT.picked=el=>{const{t,id,f,v}=el.dataset,was=get(t,id);if(!was)return;setField(t,id,f,v);closeMenu(true);
+  // A project that is finished or put away leaves some pages, so this change can be undone.
+  if(t==='projects'&&f==='status'&&v!==was.status&&['Published','Archived'].includes(v))toast(option('projects.status',v)[1]+': '+was.title,()=>setField(t,id,f,was.status));refresh()};
 /** One place for edits, so that finishing a task also ticks it in today's plan. */
 export function setField(t,id,f,v){
   patch(t,id,{[f]:v});
